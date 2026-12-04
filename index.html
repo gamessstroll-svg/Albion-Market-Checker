@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado Albion – Américas</title>
+<style>
+  :root {
+    --bg:#f6f4ef; --card:#ffffff; --text:#25221c; --muted:#6f685c; --line:#e3ded2;
+    --accent:#b5651d; --good:#d6efd0; --bad:#f8d7d3; --head:#efe9da; --input:#fffdf8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#17150f; --card:#201d15; --text:#ece6d6; --muted:#a39a85; --line:#3a3526; --accent:#e0a050; --good:#2f4a2a; --bad:#5a2a26; --head:#2a261a; --input:#17150f;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:18px 20px 6px; max-width:1100px; margin:0 auto; }
+  h1 { margin:0; font-size:22px; }
+  .sub { color:var(--muted); font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:10px 20px 40px; }
+  .filters { display:grid; grid-template-columns:2fr repeat(4,1fr); gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); font-weight:600; }
+  input[type=text], input[type=number], select { font:inherit; color:var(--text); background:var(--input); border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; }
+  input[type=text] { border-color:var(--accent); }
+  .opts { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:10px 2px; font-size:13px; color:var(--muted); }
+  .opts label { flex-direction:row; align-items:center; gap:6px; font-weight:400; font-size:13px; }
+  .opts input[type=number] { width:70px; padding:4px 6px; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:7px 14px; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  #status { margin:6px 2px 10px; font-size:13px; color:var(--muted); min-height:20px; }
+  #status.err { color:#c0392b; font-weight:600; }
+  .wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; min-width:760px; }
+  th, td { padding:6px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); }
+  th { background:var(--head); font-size:12px; color:var(--muted); position:sticky; top:0; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  tr.item td { background:var(--head); font-weight:700; text-align:left; }
+  tr.item small { color:var(--muted); font-weight:400; margin-left:8px; }
+  td.best { background:var(--good); font-weight:700; }
+  td.old { background:var(--bad); }
+  td.age { color:var(--muted); font-size:12px; }
+  .empty { padding:30px; text-align:center; color:var(--muted); }
+  footer { max-width:1100px; margin:0 auto; padding:0 20px 30px; color:var(--muted); font-size:12px; }
+  @media (max-width:760px) { .filters { grid-template-columns:1fr 1fr; } .filters label:first-child { grid-column:1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚗️ Mercado Albion</h1>
+  <div class="sub">Preços do Albion Online Data Project · servidor Américas</div>
+</header>
+<main>
+  <section class="filters">
+    <label>Nome do item
+      <input type="text" id="nome" placeholder="ex.: crescimento, confrei, espada larga…" autocomplete="off" autofocus>
+    </label>
+    <label>Tier
+      <select id="tier"><option value="all">Todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+    </label>
+    <label>Encantamento
+      <select id="ench"><option value="all">Todos</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+    </label>
+    <label>Qualidade
+      <select id="qual">
+        <option value="1" selected>Q1 – Normal</option><option value="2">Q2 – Bom</option><option value="3">Q3 – Excelente</option>
+        <option value="4">Q4 – Excepcional</option><option value="5">Q5 – Obra-prima</option><option value="all">Todas</option>
+      </select>
+    </label>
+    <label>Cidade
+      <select id="cidade"></select>
+    </label>
+  </section>
+  <div class="opts">
+    <label><input type="checkbox" id="hide" checked> Ocultar cidades sem preço</label>
+    <label>Scan velho a partir de <input type="number" id="old" value="24" min="1"> h</label>
+    <button id="refresh">Atualizar agora</button>
+  </div>
+  <div id="status">Carregando catálogo…</div>
+  <div class="wrap"><div id="results"><div class="empty">Digite o nome de um item (ou escolha um tier/encantamento).</div></div></div>
+</main>
+<footer>
+  <b>Pedido de venda</b> = menor preço anunciado (é o que você paga ao <i>comprar na hora</i>).
+  <b>Pedido de compra</b> = maior ordem de compra aberta (é o que você recebe ao <i>vender na hora</i>).
+  Verde = melhor preço entre as cidades listadas; vermelho = scan antigo. Os dados vêm de jogadores que usam o Albion Data Client,
+  então a coluna <b>Idade</b> mostra o quão velho é cada preço.
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const API_DIRECT = 'https://west.albion-online-data.com/api/v2/stats/prices/';
+  const API_PROXY  = '/api/prices';
+  const CITIES = ['Brecilien','Caerleon','Lymhurst','Bridgewatch','Martlock','Fort Sterling','Thetford','Black Market'];
+  const MAX_ITEMS = 40, MAX_URL = 3500, CACHE_MS = 120000, DEBOUNCE_MS = 450;
+
+  const $ = id => document.getElementById(id);
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const fmt = n => n.toLocaleString('pt-BR');
+  const QUAL = { 1:'Normal', 2:'Bom', 3:'Excelente', 4:'Excepcional', 5:'Obra-prima' };
+
+  let ITEMS = [], seq = 0, timer = null, useProxy = false, last = null;
+  const cache = new Map();
+
+  // ---------- preferências ----------
+  const PREFS = ['tier','ench','qual','cidade','old','hide'];
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem('albion-mercado') || '{}');
+      PREFS.forEach(k => { if (p[k] === undefined) return; const el = $(k); if (el.type === 'checkbox') el.checked = p[k]; else el.value = p[k]; });
+    } catch (e) {}
+  }
+  function savePrefs() {
+    try {
+      const p = {}; PREFS.forEach(k => { const el = $(k); p[k] = el.type === 'checkbox' ? el.checked : el.value; });
+      localStorage.setItem('albion-mercado', JSON.stringify(p));
+    } catch (e) {}
+  }
+
+  // ---------- catálogo ----------
+  function parseId(id) { const m = id.match(/^T(\d)_(.+?)(?:@(\d))?$/); return m ? { tier:+m[1], ench:+(m[3] || 0) } : { tier:0, ench:0 }; }
+
+  function select() {
+    const terms = norm($('nome').value).split(/\s+/).filter(Boolean);
+    const tier = $('tier').value, ench = $('ench').value;
+    if (!terms.length && tier === 'all' && ench === 'all') return null;
+    const all = ITEMS.filter(it =>
+      (tier === 'all' || it.tier === +tier) && (ench === 'all' || it.ench === +ench) && terms.every(t => it.hay.indexOf(t) >= 0));
+    all.sort((a, b) => a.tier - b.tier || a.pt.localeCompare(b.pt, 'pt-BR') || a.ench - b.ench);
+    return { total: all.length, items: all.slice(0, MAX_ITEMS) };
+  }
+
+  // ---------- API ----------
+  function chunkIds(ids, extraLen) {
+    const chunks = []; let cur = [], len = 0;
+    ids.forEach(id => {
+      if (cur.length && len + id.length + 1 + extraLen > MAX_URL) { chunks.push(cur); cur = []; len = 0; }
+      cur.push(id); len += id.length + 1;
+    });
+    if (cur.length) chunks.push(cur);
+    return chunks;
+  }
+
+  async function getJson(chunk, locs, q) {
+    if (!useProxy) {
+      try {
+        const r = await fetch(API_DIRECT + chunk.join(',') + '?locations=' + locs + q);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+      } catch (e) { useProxy = true; }   // CORS/rede: passa a usar o proxy da Vercel
+    }
+    const r2 = await fetch(API_PROXY + '?items=' + encodeURIComponent(chunk.join(',')) + '&locations=' + locs + q);
+    if (!r2.ok) throw new Error('proxy HTTP ' + r2.status);
+    return await r2.json();
+  }
+
+  async function fetchPrices(ids, cities, quality, force) {
+    const key = ids.join(',') + '|' + cities.join(',') + '|' + quality;
+    const hit = cache.get(key);
+    if (!force && hit && Date.now() - hit.t < CACHE_MS) return hit.data;
+    const locs = cities.map(encodeURIComponent).join(',');
+    const q = quality === 'all' ? '' : '&qualities=' + quality;
+    const chunks = chunkIds(ids, locs.length + q.length + 80);
+    const out = [];
+    for (let i = 0; i < chunks.length; i += 3) {
+      const part = await Promise.all(chunks.slice(i, i + 3).map(c => getJson(c, locs, q)));
+      part.forEach(p => p.forEach(r => out.push(r)));
+    }
+    cache.set(key, { t: Date.now(), data: out });
+    return out;
+  }
+
+  // ---------- datas ----------
+  function parseDate(s) {
+    if (!s || String(s).indexOf('0001') === 0) return null;
+    const d = new Date(/Z$|[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z');
+    return isNaN(d) ? null : d;
+  }
+  const ageH = d => d ? (Date.now() - d.getTime()) / 36e5 : null;
+  const fmtAge = h => h === null ? '' : h < 1 ? '< 1 h' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' d';
+
+  // ---------- tela ----------
+  function setStatus(msg, err) { const s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
+
+  function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
+
+  function render() {
+    const box = $('results');
+    if (!last) return;
+    const { sel, records, cities } = last;
+    const qFilter = $('qual').value, hide = $('hide').checked, oldH = +$('old').value || 24;
+    const byKey = new Map();
+    records.forEach(r => byKey.set(r.item_id + '|' + r.city + '|' + r.quality, r));
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Cidade</th><th>Qual.</th><th>Pedido de venda<br>(menor anunciado)</th><th>Idade</th><th>Pedido de compra<br>(maior ordem)</th><th>Idade</th><th>Diferença<br>(venda − compra)</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    let shown = 0;
+    sel.items.forEach(it => {
+      const quals = qFilter === 'all' ? [1,2,3,4,5] : [+qFilter];
+      const rowsByQ = quals.map(qu => {
+        const rows = cities.map(c => {
+          const r = byKey.get(it.id + '|' + c + '|' + qu);
+          const sell = r && r.sell_price_min > 0 ? r.sell_price_min : 0, buy = r && r.buy_price_max > 0 ? r.buy_price_max : 0;
+          return { c, qu, sell, buy, aS: sell ? ageH(parseDate(r.sell_price_min_date)) : null, aB: buy ? ageH(parseDate(r.buy_price_max_date)) : null };
+        });
+        return hide ? rows.filter(x => x.sell || x.buy) : rows;
+      }).filter(rows => rows.length);
+      if (!rowsByQ.length) return;
+      const head = document.createElement('tr'); head.className = 'item';
+      const hc = document.createElement('td'); hc.colSpan = 7;
+      hc.textContent = it.pt; const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench + ' · ' + it.id; hc.appendChild(sm);
+      head.appendChild(hc); tb.appendChild(head);
+      rowsByQ.forEach(rows => {
+        const withS = rows.filter(x => x.sell), withB = rows.filter(x => x.buy);
+        const minS = withS.length > 1 ? Math.min(...withS.map(x => x.sell)) : null;
+        const maxB = withB.length > 1 ? Math.max(...withB.map(x => x.buy)) : null;
+        rows.forEach(x => {
+          const tr = document.createElement('tr');
+          tr.appendChild(td(x.c)); tr.appendChild(td(QUAL[x.qu] || x.qu));
+          tr.appendChild(td(x.sell ? fmt(x.sell) : '—', x.sell && x.sell === minS ? 'best' : ''));
+          tr.appendChild(td(fmtAge(x.aS), 'age' + (x.aS !== null && x.aS > oldH ? ' old' : '')));
+          tr.appendChild(td(x.buy ? fmt(x.buy) : '—', x.buy && x.buy === maxB ? 'best' : ''));
+          tr.appendChild(td(fmtAge(x.aB), 'age' + (x.aB !== null && x.aB > oldH ? ' old' : '')));
+          tr.appendChild(td(x.sell && x.buy ? fmt(x.sell - x.buy) : '—'));
+          tb.appendChild(tr); shown++;
+        });
+      });
+    });
+    box.innerHTML = '';
+    if (!shown) { box.innerHTML = '<div class="empty">Nenhum preço encontrado para esse filtro. Desmarque "Ocultar cidades sem preço" para ver as linhas vazias.</div>'; return; }
+    table.appendChild(tb); box.appendChild(table);
+  }
+
+  async function run(force) {
+    const my = ++seq;
+    const sel = select();
+    if (!ITEMS.length) return;
+    if (!sel) { last = null; $('results').innerHTML = '<div class="empty">Digite o nome de um item (ou escolha um tier/encantamento).</div>'; setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo.'); return; }
+    if (!sel.items.length) { last = null; $('results').innerHTML = '<div class="empty">Nenhum item encontrado com esse nome/filtro.</div>'; setStatus('0 itens encontrados.'); return; }
+    const cityVal = $('cidade').value, cities = cityVal === 'all' ? CITIES : [cityVal];
+    setStatus('Buscando preços de ' + sel.items.length + ' item(ns)…' + (sel.total > MAX_ITEMS ? ' (mostrando os ' + MAX_ITEMS + ' primeiros de ' + sel.total + '; refine o filtro)' : ''));
+    $('refresh').disabled = true;
+    try {
+      const records = await fetchPrices(sel.items.map(i => i.id), cities, $('qual').value, force);
+      if (my !== seq) return;
+      last = { sel, records, cities };
+      render();
+      const hh = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+      setStatus(sel.items.length + ' item(ns)' + (sel.total > MAX_ITEMS ? ' de ' + sel.total + ' (refine o filtro)' : '') + ' · consultado às ' + hh + (useProxy ? ' · via proxy' : ''));
+    } catch (e) {
+      if (my !== seq) return;
+      setStatus('Não consegui consultar a API de preços (' + e.message + '). Tente de novo em instantes.', true);
+    } finally { if (my === seq) $('refresh').disabled = false; }
+  }
+
+  function schedule() { clearTimeout(timer); timer = setTimeout(() => run(false), DEBOUNCE_MS); }
+
+  // ---------- início ----------
+  const cs = $('cidade');
+  cs.innerHTML = '<option value="all">Todas</option>' + CITIES.map(c => '<option>' + c + '</option>').join('');
+  loadPrefs();
+  ['nome'].forEach(id => $(id).addEventListener('input', schedule));
+  ['tier','ench','qual','cidade'].forEach(id => $(id).addEventListener('change', () => { savePrefs(); schedule(); }));
+  ['hide','old'].forEach(id => $(id).addEventListener('input', () => { savePrefs(); render(); }));
+  $('refresh').addEventListener('click', () => run(true));
+
+  fetch('data/items.json').then(r => r.json()).then(arr => {
+    ITEMS = arr.map(([id, pt, en]) => { const p = parseId(id); return { id, pt, en, tier:p.tier, ench:p.ench, hay:norm(pt + ' ' + en + ' ' + id) }; });
+    setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo.');
+    if ($('nome').value || $('tier').value !== 'all' || $('ench').value !== 'all') run(false);
+  }).catch(() => setStatus('Não consegui carregar data/items.json. Abra o site por um servidor (não clicando no arquivo).', true));
+})();
+</script>
+</body>
+</html>
