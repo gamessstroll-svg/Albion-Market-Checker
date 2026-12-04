@@ -21,7 +21,7 @@
   .sub { color:var(--muted); font-size:13px; }
   main { max-width:1100px; margin:0 auto; padding:10px 20px 40px; }
   .filters { display:grid; grid-template-columns:2fr repeat(4,1fr); gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-  label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); font-weight:600; }
+  label, .field { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); font-weight:600; }
   input[type=text], input[type=number], select { font:inherit; color:var(--text); background:var(--input); border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; }
   input[type=text] { border-color:var(--accent); }
   .opts { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:10px 2px; font-size:13px; color:var(--muted); }
@@ -43,7 +43,19 @@
   td.age { color:var(--muted); font-size:12px; }
   .empty { padding:30px; text-align:center; color:var(--muted); }
   footer { max-width:1100px; margin:0 auto; padding:0 20px 30px; color:var(--muted); font-size:12px; }
-  @media (max-width:760px) { .filters { grid-template-columns:1fr 1fr; } .filters label:first-child { grid-column:1 / -1; } }
+  .combo { position:relative; }
+  .sug { position:absolute; z-index:20; left:0; right:0; top:100%; margin-top:4px; background:var(--card); border:1px solid var(--line); border-radius:8px; max-height:360px; overflow:auto; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .sug div { padding:8px 12px; cursor:pointer; display:flex; justify-content:space-between; gap:12px; color:var(--text); font-weight:400; font-size:14px; }
+  .sug div.act, .sug div:hover { background:var(--head); }
+  .sug div small { color:var(--muted); white-space:nowrap; }
+  .sug div.all { font-weight:700; color:var(--accent); border-bottom:1px solid var(--line); }
+  .sug div.info { cursor:default; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 2px 0; min-height:6px; }
+  .chip { display:inline-flex; align-items:center; gap:4px; background:var(--head); border:1px solid var(--line); border-radius:999px; padding:3px 6px 3px 12px; font-size:13px; }
+  .chip small { color:var(--muted); }
+  .chip button { background:none; border:none; color:var(--muted); padding:0 6px; font-size:17px; line-height:1; cursor:pointer; }
+  .linkbtn { background:none; border:none; color:var(--accent); padding:2px 6px; font-weight:600; cursor:pointer; font-size:13px; }
+  @media (max-width:760px) { .filters { grid-template-columns:1fr 1fr; } .filters .field:first-child { grid-column:1 / -1; } }
 </style>
 </head>
 <body>
@@ -53,9 +65,12 @@
 </header>
 <main>
   <section class="filters">
-    <label>Nome do item
-      <input type="text" id="nome" placeholder="ex.: crescimento, confrei, espada larga…" autocomplete="off" autofocus>
-    </label>
+    <div class="field">Nome do item
+      <div class="combo">
+        <input type="text" id="nome" placeholder="Digite e clique no item da lista…" autocomplete="off" autofocus>
+        <div id="sug" class="sug" hidden></div>
+      </div>
+    </div>
     <label>Tier
       <select id="tier"><option value="all">Todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
     </label>
@@ -72,13 +87,14 @@
       <select id="cidade"></select>
     </label>
   </section>
+  <div class="chips" id="chips"></div>
   <div class="opts">
     <label><input type="checkbox" id="hide" checked> Ocultar cidades sem preço</label>
     <label>Scan velho a partir de <input type="number" id="old" value="24" min="1"> h</label>
     <button id="refresh">Atualizar agora</button>
   </div>
   <div id="status">Carregando catálogo…</div>
-  <div class="wrap"><div id="results"><div class="empty">Digite o nome de um item (ou escolha um tier/encantamento).</div></div></div>
+  <div class="wrap"><div id="results"><div class="empty">Digite o nome de um item e clique nele na lista.</div></div></div>
 </main>
 <footer>
   <b>Pedido de venda</b> = menor preço anunciado (é o que você paga ao <i>comprar na hora</i>).
@@ -93,14 +109,14 @@
   const API_DIRECT = 'https://west.albion-online-data.com/api/v2/stats/prices/';
   const API_PROXY  = '/api/prices';
   const CITIES = ['Brecilien','Caerleon','Lymhurst','Bridgewatch','Martlock','Fort Sterling','Thetford','Black Market'];
-  const MAX_ITEMS = 40, MAX_URL = 3500, CACHE_MS = 120000, DEBOUNCE_MS = 450;
+  const MAX_ITEMS = 40, MAX_URL = 3500, CACHE_MS = 120000;
 
   const $ = id => document.getElementById(id);
   const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const fmt = n => n.toLocaleString('pt-BR');
   const QUAL = { 1:'Normal', 2:'Bom', 3:'Excelente', 4:'Excepcional', 5:'Obra-prima' };
 
-  let ITEMS = [], seq = 0, timer = null, useProxy = false, last = null;
+  let ITEMS = [], seq = 0, useProxy = false, last = null;
   const cache = new Map();
 
   // ---------- preferências ----------
@@ -115,20 +131,72 @@
     try {
       const p = {}; PREFS.forEach(k => { const el = $(k); p[k] = el.type === 'checkbox' ? el.checked : el.value; });
       localStorage.setItem('albion-mercado', JSON.stringify(p));
+      localStorage.setItem('albion-mercado-sel', JSON.stringify(selected.map(i => i.id)));
     } catch (e) {}
   }
 
-  // ---------- catálogo ----------
+  // ---------- catálogo e seleção ----------
   function parseId(id) { const m = id.match(/^T(\d)_(.+?)(?:@(\d))?$/); return m ? { tier:+m[1], ench:+(m[3] || 0) } : { tier:0, ench:0 }; }
+  const byTierName = (a, b) => a.tier - b.tier || a.pt.localeCompare(b.pt, 'pt-BR') || a.ench - b.ench;
+  let selected = [], sugItems = [], sugAct = -1;
 
-  function select() {
-    const terms = norm($('nome').value).split(/\s+/).filter(Boolean);
+  // itens que combinam com o texto digitado + tier/encantamento (só para as sugestões; não chama a API)
+  function matches() {
+    const raw = norm($('nome').value), terms = raw.split(/\s+/).filter(Boolean);
     const tier = $('tier').value, ench = $('ench').value;
-    if (!terms.length && tier === 'all' && ench === 'all') return null;
-    const all = ITEMS.filter(it =>
-      (tier === 'all' || it.tier === +tier) && (ench === 'all' || it.ench === +ench) && terms.every(t => it.hay.indexOf(t) >= 0));
-    all.sort((a, b) => a.tier - b.tier || a.pt.localeCompare(b.pt, 'pt-BR') || a.ench - b.ench);
-    return { total: all.length, items: all.slice(0, MAX_ITEMS) };
+    if (raw.length < 2 && tier === 'all' && ench === 'all') return null;
+    if (raw.length < 2 && !terms.length) { /* só tier/encantamento escolhidos */ }
+    const ids = new Set(selected.map(i => i.id));
+    const all = ITEMS.filter(it => !ids.has(it.id) && (tier === 'all' || it.tier === +tier) && (ench === 'all' || it.ench === +ench) && terms.every(t => it.hay.indexOf(t) >= 0));
+    const starts = it => norm(it.pt).indexOf(raw) === 0 ? 0 : 1;   // nomes que COMEÇAM com o texto vêm primeiro
+    all.sort((x, y) => (raw ? starts(x) - starts(y) : 0) || byTierName(x, y));
+    return all;
+  }
+
+  function addItems(list) {
+    const ids = new Set(selected.map(i => i.id));
+    list.forEach(it => { if (!ids.has(it.id) && selected.length < MAX_ITEMS) selected.push(it); });
+    selected.sort(byTierName);
+    $('nome').value = ''; closeSug(); renderChips(); savePrefs(); run(false);
+  }
+  function removeItem(id) { selected = selected.filter(i => i.id !== id); renderChips(); savePrefs(); run(false); }
+  function clearAll() { selected = []; renderChips(); savePrefs(); run(false); }
+
+  function renderChips() {
+    const box = $('chips'); box.innerHTML = '';
+    selected.forEach(it => {
+      const c = document.createElement('span'); c.className = 'chip';
+      c.appendChild(document.createTextNode(it.pt + ' ')); const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench; c.appendChild(sm);
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Remover'; x.addEventListener('click', () => removeItem(it.id)); c.appendChild(x);
+      box.appendChild(c);
+    });
+    if (selected.length > 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'Limpar tudo'; b.addEventListener('click', clearAll); box.appendChild(b); }
+  }
+
+  // ---------- lista de sugestões ----------
+  function closeSug() { $('sug').hidden = true; sugItems = []; sugAct = -1; }
+  function markAct() { Array.from($('sug').querySelectorAll('div.opt')).forEach((d, i) => d.classList.toggle('act', i === sugAct)); }
+
+  function renderSuggest() {
+    const sug = $('sug'), all = matches();
+    if (all === null) { closeSug(); return; }
+    sug.innerHTML = ''; sugItems = all.slice(0, 12); sugAct = sugItems.length ? 0 : -1;
+    const row = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html) d.textContent = html; return d; };
+    if (!all.length) { sug.appendChild(row('info', 'Nenhum item encontrado.')); sug.hidden = false; return; }
+    const room = MAX_ITEMS - selected.length;
+    if (all.length > 1 && all.length <= room) {
+      const d = row('all', '➕ Adicionar todos os ' + all.length + ' resultados');
+      d.addEventListener('mousedown', e => { e.preventDefault(); addItems(all); });
+      sug.appendChild(d);
+    }
+    sugItems.forEach((it, i) => {
+      const d = row('opt', it.pt); const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench; d.appendChild(sm);
+      d.addEventListener('mousedown', e => { e.preventDefault(); addItems([it]); });
+      d.addEventListener('mousemove', () => { sugAct = i; markAct(); });
+      sug.appendChild(d);
+    });
+    if (all.length > sugItems.length) sug.appendChild(row('info', 'e mais ' + (all.length - sugItems.length) + '… continue digitando ou filtre por tier/encantamento'));
+    sug.hidden = false; markAct();
   }
 
   // ---------- API ----------
@@ -234,12 +302,14 @@
 
   async function run(force) {
     const my = ++seq;
-    const sel = select();
     if (!ITEMS.length) return;
-    if (!sel) { last = null; $('results').innerHTML = '<div class="empty">Digite o nome de um item (ou escolha um tier/encantamento).</div>'; setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo.'); return; }
-    if (!sel.items.length) { last = null; $('results').innerHTML = '<div class="empty">Nenhum item encontrado com esse nome/filtro.</div>'; setStatus('0 itens encontrados.'); return; }
+    if (!selected.length) {
+      last = null; $('results').innerHTML = '<div class="empty">Digite o nome de um item e clique nele na lista.</div>';
+      setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo. Escolha um item para ver os preços.'); return;
+    }
+    const sel = { items: selected.slice() };
     const cityVal = $('cidade').value, cities = cityVal === 'all' ? CITIES : [cityVal];
-    setStatus('Buscando preços de ' + sel.items.length + ' item(ns)…' + (sel.total > MAX_ITEMS ? ' (mostrando os ' + MAX_ITEMS + ' primeiros de ' + sel.total + '; refine o filtro)' : ''));
+    setStatus('Buscando preços de ' + sel.items.length + ' item(ns)…');
     $('refresh').disabled = true;
     try {
       const records = await fetchPrices(sel.items.map(i => i.id), cities, $('qual').value, force);
@@ -247,28 +317,44 @@
       last = { sel, records, cities };
       render();
       const hh = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
-      setStatus(sel.items.length + ' item(ns)' + (sel.total > MAX_ITEMS ? ' de ' + sel.total + ' (refine o filtro)' : '') + ' · consultado às ' + hh + (useProxy ? ' · via proxy' : ''));
+      setStatus(sel.items.length + ' item(ns) · consultado às ' + hh + (useProxy ? ' · via proxy' : ''));
     } catch (e) {
       if (my !== seq) return;
       setStatus('Não consegui consultar a API de preços (' + e.message + '). Tente de novo em instantes.', true);
     } finally { if (my === seq) $('refresh').disabled = false; }
   }
 
-  function schedule() { clearTimeout(timer); timer = setTimeout(() => run(false), DEBOUNCE_MS); }
-
   // ---------- início ----------
   const cs = $('cidade');
   cs.innerHTML = '<option value="all">Todas</option>' + CITIES.map(c => '<option>' + c + '</option>').join('');
   loadPrefs();
-  ['nome'].forEach(id => $(id).addEventListener('input', schedule));
-  ['tier','ench','qual','cidade'].forEach(id => $(id).addEventListener('change', () => { savePrefs(); schedule(); }));
+
+  const nome = $('nome');
+  nome.addEventListener('input', renderSuggest);
+  nome.addEventListener('focus', renderSuggest);
+  nome.addEventListener('keydown', e => {
+    const open = !$('sug').hidden;
+    if (e.key === 'ArrowDown' && open) { e.preventDefault(); if (sugItems.length) { sugAct = (sugAct + 1) % sugItems.length; markAct(); } }
+    else if (e.key === 'ArrowUp' && open) { e.preventDefault(); if (sugItems.length) { sugAct = (sugAct - 1 + sugItems.length) % sugItems.length; markAct(); } }
+    else if (e.key === 'Enter' && open && sugAct >= 0) { e.preventDefault(); addItems([sugItems[sugAct]]); }
+    else if (e.key === 'Escape') closeSug();
+  });
+  document.addEventListener('mousedown', e => { if (!e.target.closest('.combo')) closeSug(); });
+
+  ['tier','ench'].forEach(id => $(id).addEventListener('change', () => { savePrefs(); if (nome.value || $('tier').value !== 'all' || $('ench').value !== 'all') renderSuggest(); else closeSug(); }));
+  ['qual','cidade'].forEach(id => $(id).addEventListener('change', () => { savePrefs(); run(false); }));
   ['hide','old'].forEach(id => $(id).addEventListener('input', () => { savePrefs(); render(); }));
   $('refresh').addEventListener('click', () => run(true));
 
   fetch('data/items.json').then(r => r.json()).then(arr => {
     ITEMS = arr.map(([id, pt, en]) => { const p = parseId(id); return { id, pt, en, tier:p.tier, ench:p.ench, hay:norm(pt + ' ' + en + ' ' + id) }; });
-    setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo.');
-    if ($('nome').value || $('tier').value !== 'all' || $('ench').value !== 'all') run(false);
+    try {
+      const ids = JSON.parse(localStorage.getItem('albion-mercado-sel') || '[]'), map = new Map(ITEMS.map(i => [i.id, i]));
+      selected = ids.map(id => map.get(id)).filter(Boolean).slice(0, MAX_ITEMS).sort(byTierName);
+    } catch (e) {}
+    renderChips();
+    setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo. Escolha um item para ver os preços.');
+    if (selected.length) run(false);
   }).catch(() => setStatus('Não consegui carregar data/items.json. Abra o site por um servidor (não clicando no arquivo).', true));
 })();
 </script>
