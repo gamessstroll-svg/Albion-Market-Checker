@@ -1,0 +1,199 @@
+ID,Nome_PT,Nome_EN,Tipo,Categoria,Tier,Enchant,BaseID,ValorItem,FocoBase,QtdProd,Flip,Validado
+T2_AGARIC,Agárico-arcano,Arcane Agaric,INGREDIENTE,Ingredientes,2,0,AGARIC,40,,1,,OK
+T6_ALCOHOL,Aguardente de Batata,Potato Schnapps,INGREDIENTE,Ingredientes,6,0,ALCOHOL,40,,1,,OK
+T7_ALCOHOL,Carraspana de Milho,Corn Hooch,INGREDIENTE,Ingredientes,7,0,ALCOHOL,40,,1,,OK
+T8_ALCOHOL,Goró de Abóbora,Pumpkin Moonshine,INGREDIENTE,Ingredientes,8,0,ALCOHOL,40,,1,,OK
+T2_BEAN,Feijões,Beans,INGREDIENTE,Ingredientes,2,0,BEAN,40,,1,,OK
+T4_BURDOCK,Bardana-crespa,Crenellated Burdock,INGREDIENTE,Ingredientes,4,0,BURDOCK,40,,1,,OK
+T4_BUTTER,Manteiga de Cabra,Goat's Butter,INGREDIENTE,Ingredientes,4,0,BUTTER,40,,1,,OK
+T6_BUTTER,Manteiga de Ovelha,Sheep's Butter,INGREDIENTE,Ingredientes,6,0,BUTTER,40,,1,,OK
+T8_BUTTER,Manteiga de Vaca,Cow's Butter,INGREDIENTE,Ingredientes,8,0,BUTTER,40,,1,,OK
+T5_CABBAGE,Repolho,Cabbage,INGREDIENTE,Ingredientes,5,0,CABBAGE,40,,1,,OK
+T1_CARROT,Cenouras,Carrots,INGREDIENTE,Ingredientes,1,0,CARROT,40,,1,,OK
+T3_COMFREY,Confrei-claro,Brightleaf Comfrey,INGREDIENTE,Ingredientes,3,0,COMFREY,40,,1,,OK
+T7_CORN,Fardo de Milho,Bundle of Corn,INGREDIENTE,Ingredientes,7,0,CORN,40,,1,,OK
+T3_EGG,Ovos de Galinha,Hen Eggs,INGREDIENTE,Ingredientes,3,0,EGG,40,,1,,OK
+T5_EGG,Ovos de Ganso,Goose Eggs,INGREDIENTE,Ingredientes,5,0,EGG,40,,1,,OK
+T6_FOXGLOVE,Dedaleira-tímida,Elusive Foxglove,INGREDIENTE,Ingredientes,6,0,FOXGLOVE,40,,1,,OK
+T4_MILK,Leite de Cabra,Goat's Milk,INGREDIENTE,Ingredientes,4,0,MILK,40,,1,,OK
+T6_MILK,Leite de Ovelha,Sheep's Milk,INGREDIENTE,Ingredientes,6,0,MILK,40,,1,,OK
+T8_MILK,Leite de Vaca,Cow's Milk,INGREDIENTE,Ingredientes,8,0,MILK,40,,1,,OK
+T7_MULLEIN,Verbasco-arredio,Firetouched Mullein,INGREDIENTE,Ingredientes,7,0,MULLEIN,40,,1,,OK
+T6_POTATO,Batatas,Potatoes,INGREDIENTE,Ingredientes,6,0,POTATO,40,,1,,OK
+T8_PUMPKIN,Abóbora,Pumpkin,INGREDIENTE,Ingredientes,8,0,PUMPKIN,40,,1,,OK
+T5_TEASEL,Cardo-dragão,Dragon Teasel,INGREDIENTE,Ingredientes,5,0,TEASEL,40,,1,,OK
+T4_TURNIP,Nabos,Turnips,INGREDIENTE,Ingredientes,4,0,TURNIP,40,,1,,OK
+T3_WHEAT,Feixe de Trigo,Sheaf of Wheat,INGREDIENTE,Ingredientes,3,0,WHEAT,40,,1,,OK
+T8_YARROW,Milefólio-carniçal,Ghoul Yarrow,INGREDIENTE,Ingredientes,8,0,YARROW,40,,1,,OK
+T3_POTION_ACID,Poção Ácida Menor,Minor Acid Potion,POCAO,Poções,3,0,POTION_ACID,640,560,10,,OK
+T3_POTION_ACID@1,Poção Ácida Menor,Minor Acid Potion,POCAO,Poções,3,1,POTION_ACID,640,780,10,,OK
+T3_POTION_ACID@2,Poção Ácida Menor,Minor Acid Potion,POCAO,Poções,3,2,POTION_ACID,640,1230,10,,OK
+T3_POTION_ACID@3,Poção Ácida Menor,Minor Acid Potion,POCAO,Poções,3,3,POTION_ACID,640,2560,10,,OK
+T5_POTION_ACID,Poção Ácida,Acid Potion,POCAO,Poções,5,0,POTION_ACID,3360,2940,10,,OK
+T5_POTION_ACID@1,Poção Ácida,Acid Potion,POCAO,Poções,5,1,POTION_ACID,3360,3610,10,,OK
+T5_POTION_ACID@2,Poção Ácida,Acid Potion,POCAO,Poções,5,2,POTION_ACID,3360,4940,10,,OK
+T5_POTION_ACID@3,Poção Ácida,Acid Potion,POCAO,Poções,5,3,POTION_ACID,3360,8950,10,,OK
+T7_POTION_ACID,Poção Ácida Maior,Major Acid Potion,POCAO,Poções,7,0,POTION_ACID,14400,12960,10,,OK
+T7_POTION_ACID@1,Poção Ácida Maior,Major Acid Potion,POCAO,Poções,7,1,POTION_ACID,14400,14960,10,,OK
+T7_POTION_ACID@2,Poção Ácida Maior,Major Acid Potion,POCAO,Poções,7,2,POTION_ACID,14400,18960,10,,OK
+T7_POTION_ACID@3,Poção Ácida Maior,Major Acid Potion,POCAO,Poções,7,3,POTION_ACID,14400,30970,10,,OK
+T4_POTION_BERSERK,Poção de Fúria Menor,Minor Berserk Potion,POCAO,Poções,4,0,POTION_BERSERK,640,560,10,,OK
+T4_POTION_BERSERK@1,Poção de Fúria Menor,Minor Berserk Potion,POCAO,Poções,4,1,POTION_BERSERK,640,780,10,,OK
+T4_POTION_BERSERK@2,Poção de Fúria Menor,Minor Berserk Potion,POCAO,Poções,4,2,POTION_BERSERK,640,1230,10,,OK
+T4_POTION_BERSERK@3,Poção de Fúria Menor,Minor Berserk Potion,POCAO,Poções,4,3,POTION_BERSERK,640,2560,10,,OK
+T6_POTION_BERSERK,Poção de Fúria,Berserk Potion,POCAO,Poções,6,0,POTION_BERSERK,3360,2980,10,,OK
+T6_POTION_BERSERK@1,Poção de Fúria,Berserk Potion,POCAO,Poções,6,1,POTION_BERSERK,3360,3650,10,,OK
+T6_POTION_BERSERK@2,Poção de Fúria,Berserk Potion,POCAO,Poções,6,2,POTION_BERSERK,3360,4980,10,,OK
+T6_POTION_BERSERK@3,Poção de Fúria,Berserk Potion,POCAO,Poções,6,3,POTION_BERSERK,3360,8980,10,,OK
+T8_POTION_BERSERK,Poção de Fúria Maior,Major Berserk Potion,POCAO,Poções,8,0,POTION_BERSERK,14400,13070,10,,OK
+T8_POTION_BERSERK@1,Poção de Fúria Maior,Major Berserk Potion,POCAO,Poções,8,1,POTION_BERSERK,14400,15070,10,,OK
+T8_POTION_BERSERK@2,Poção de Fúria Maior,Major Berserk Potion,POCAO,Poções,8,2,POTION_BERSERK,14400,19080,10,,OK
+T8_POTION_BERSERK@3,Poção de Fúria Maior,Major Berserk Potion,POCAO,Poções,8,3,POTION_BERSERK,14400,31080,10,,OK
+T8_POTION_CLEANSE,Poção de Invisibilidade,Invisibility Potion,POCAO,Poções,8,0,POTION_CLEANSE,7200,6360,5,,OK
+T8_POTION_CLEANSE@1,Poção de Invisibilidade,Invisibility Potion,POCAO,Poções,8,1,POTION_CLEANSE,7200,7360,5,,OK
+T8_POTION_CLEANSE@2,Poção de Invisibilidade,Invisibility Potion,POCAO,Poções,8,2,POTION_CLEANSE,7200,9365,5,,OK
+T8_POTION_CLEANSE@3,Poção de Invisibilidade,Invisibility Potion,POCAO,Poções,8,3,POTION_CLEANSE,7200,15365,5,,OK
+T3_POTION_CLEANSE2,Poção Purificadora Menor,Minor Cleansing Potion,POCAO,Poções,3,0,POTION_CLEANSE2,640,560,10,,OK
+T3_POTION_CLEANSE2@1,Poção Purificadora Menor,Minor Cleansing Potion,POCAO,Poções,3,1,POTION_CLEANSE2,640,780,10,,OK
+T3_POTION_CLEANSE2@2,Poção Purificadora Menor,Minor Cleansing Potion,POCAO,Poções,3,2,POTION_CLEANSE2,640,1230,10,,OK
+T3_POTION_CLEANSE2@3,Poção Purificadora Menor,Minor Cleansing Potion,POCAO,Poções,3,3,POTION_CLEANSE2,640,2560,10,,OK
+T5_POTION_CLEANSE2,Poção Purificadora,Cleansing Potion,POCAO,Poções,5,0,POTION_CLEANSE2,3360,2980,10,,OK
+T5_POTION_CLEANSE2@1,Poção Purificadora,Cleansing Potion,POCAO,Poções,5,1,POTION_CLEANSE2,3360,3650,10,,OK
+T5_POTION_CLEANSE2@2,Poção Purificadora,Cleansing Potion,POCAO,Poções,5,2,POTION_CLEANSE2,3360,4980,10,,OK
+T5_POTION_CLEANSE2@3,Poção Purificadora,Cleansing Potion,POCAO,Poções,5,3,POTION_CLEANSE2,3360,8980,10,,OK
+T7_POTION_CLEANSE2,Poção Purificadora Maior,Major Cleansing Potion,POCAO,Poções,7,0,POTION_CLEANSE2,14400,12830,10,,OK
+T7_POTION_CLEANSE2@1,Poção Purificadora Maior,Major Cleansing Potion,POCAO,Poções,7,1,POTION_CLEANSE2,14400,14840,10,,OK
+T7_POTION_CLEANSE2@2,Poção Purificadora Maior,Major Cleansing Potion,POCAO,Poções,7,2,POTION_CLEANSE2,14400,18840,10,,OK
+T7_POTION_CLEANSE2@3,Poção Purificadora Maior,Major Cleansing Potion,POCAO,Poções,7,3,POTION_CLEANSE2,14400,30850,10,,OK
+T4_POTION_COOLDOWN,Poção Venenosa Menor,Minor Poison Potion,POCAO,Poções,4,0,POTION_COOLDOWN,480,420,5,,OK
+T4_POTION_COOLDOWN@1,Poção Venenosa Menor,Minor Poison Potion,POCAO,Poções,4,1,POTION_COOLDOWN,480,530,5,,OK
+T4_POTION_COOLDOWN@2,Poção Venenosa Menor,Minor Poison Potion,POCAO,Poções,4,2,POTION_COOLDOWN,480,755,5,,OK
+T4_POTION_COOLDOWN@3,Poção Venenosa Menor,Minor Poison Potion,POCAO,Poções,4,3,POTION_COOLDOWN,480,1420,5,,OK
+T6_POTION_COOLDOWN,Poção Venenosa,Poison Potion,POCAO,Poções,6,0,POTION_COOLDOWN,2160,1890,5,,OK
+T6_POTION_COOLDOWN@1,Poção Venenosa,Poison Potion,POCAO,Poções,6,1,POTION_COOLDOWN,2160,2225,5,,OK
+T6_POTION_COOLDOWN@2,Poção Venenosa,Poison Potion,POCAO,Poções,6,2,POTION_COOLDOWN,2160,2890,5,,OK
+T6_POTION_COOLDOWN@3,Poção Venenosa,Poison Potion,POCAO,Poções,6,3,POTION_COOLDOWN,2160,4895,5,,OK
+T8_POTION_COOLDOWN,Poção Venenosa Maior,Major Poison Potion,POCAO,Poções,8,0,POTION_COOLDOWN,7200,6360,5,,OK
+T8_POTION_COOLDOWN@1,Poção Venenosa Maior,Major Poison Potion,POCAO,Poções,8,1,POTION_COOLDOWN,7200,7360,5,,OK
+T8_POTION_COOLDOWN@2,Poção Venenosa Maior,Major Poison Potion,POCAO,Poções,8,2,POTION_COOLDOWN,7200,9365,5,,OK
+T8_POTION_COOLDOWN@3,Poção Venenosa Maior,Major Poison Potion,POCAO,Poções,8,3,POTION_COOLDOWN,7200,15365,5,,OK
+T2_POTION_ENERGY,Poção de Energia Menor,Minor Energy Potion,POCAO,Poções,2,0,POTION_ENERGY,320,280,5,,OK
+T2_POTION_ENERGY@1,Poção de Energia Menor,Minor Energy Potion,POCAO,Poções,2,1,POTION_ENERGY,320,390,5,,OK
+T2_POTION_ENERGY@2,Poção de Energia Menor,Minor Energy Potion,POCAO,Poções,2,2,POTION_ENERGY,320,615,5,,OK
+T2_POTION_ENERGY@3,Poção de Energia Menor,Minor Energy Potion,POCAO,Poções,2,3,POTION_ENERGY,320,1280,5,,OK
+T4_POTION_ENERGY,Poção de Energia,Energy Potion,POCAO,Poções,4,0,POTION_ENERGY,1200,1050,5,,OK
+T4_POTION_ENERGY@1,Poção de Energia,Energy Potion,POCAO,Poções,4,1,POTION_ENERGY,1200,1385,5,,OK
+T4_POTION_ENERGY@2,Poção de Energia,Energy Potion,POCAO,Poções,4,2,POTION_ENERGY,1200,2055,5,,OK
+T4_POTION_ENERGY@3,Poção de Energia,Energy Potion,POCAO,Poções,4,3,POTION_ENERGY,1200,4055,5,,OK
+T6_POTION_ENERGY,Poção de Energia Maior,Major Energy Potion,POCAO,Poções,6,0,POTION_ENERGY,4320,3840,5,,OK
+T6_POTION_ENERGY@1,Poção de Energia Maior,Major Energy Potion,POCAO,Poções,6,1,POTION_ENERGY,4320,4840,5,,OK
+T6_POTION_ENERGY@2,Poção de Energia Maior,Major Energy Potion,POCAO,Poções,6,2,POTION_ENERGY,4320,6845,5,,OK
+T6_POTION_ENERGY@3,Poção de Energia Maior,Major Energy Potion,POCAO,Poções,6,3,POTION_ENERGY,4320,12850,5,,OK
+T4_POTION_GATHER,Poção de Coleta Menor,Minor Gathering Potion,POCAO,Poções,4,0,POTION_GATHER,640,610,10,,OK
+T4_POTION_GATHER@1,Poção de Coleta Menor,Minor Gathering Potion,POCAO,Poções,4,1,POTION_GATHER,640,840,10,,OK
+T4_POTION_GATHER@2,Poção de Coleta Menor,Minor Gathering Potion,POCAO,Poções,4,2,POTION_GATHER,640,1280,10,,OK
+T4_POTION_GATHER@3,Poção de Coleta Menor,Minor Gathering Potion,POCAO,Poções,4,3,POTION_GATHER,640,2620,10,,OK
+T6_POTION_GATHER,Poção de Coleta,Gathering Potion,POCAO,Poções,6,0,POTION_GATHER,3360,3100,10,,OK
+T6_POTION_GATHER@1,Poção de Coleta,Gathering Potion,POCAO,Poções,6,1,POTION_GATHER,3360,3760,10,,OK
+T6_POTION_GATHER@2,Poção de Coleta,Gathering Potion,POCAO,Poções,6,2,POTION_GATHER,3360,5100,10,,OK
+T6_POTION_GATHER@3,Poção de Coleta,Gathering Potion,POCAO,Poções,6,3,POTION_GATHER,3360,9100,10,,OK
+T8_POTION_GATHER,Poção de Coleta Maior,Major Gathering Potion,POCAO,Poções,8,0,POTION_GATHER,14400,13190,10,,OK
+T8_POTION_GATHER@1,Poção de Coleta Maior,Major Gathering Potion,POCAO,Poções,8,1,POTION_GATHER,14400,15200,10,,OK
+T8_POTION_GATHER@2,Poção de Coleta Maior,Major Gathering Potion,POCAO,Poções,8,2,POTION_GATHER,14400,19200,10,,OK
+T8_POTION_GATHER@3,Poção de Coleta Maior,Major Gathering Potion,POCAO,Poções,8,3,POTION_GATHER,14400,31210,10,,OK
+T2_POTION_HEAL,Poção de Cura Menor,Minor Healing Potion,POCAO,Poções,2,0,POTION_HEAL,320,280,5,,OK
+T2_POTION_HEAL@1,Poção de Cura Menor,Minor Healing Potion,POCAO,Poções,2,1,POTION_HEAL,320,390,5,,OK
+T2_POTION_HEAL@2,Poção de Cura Menor,Minor Healing Potion,POCAO,Poções,2,2,POTION_HEAL,320,615,5,,OK
+T2_POTION_HEAL@3,Poção de Cura Menor,Minor Healing Potion,POCAO,Poções,2,3,POTION_HEAL,320,1280,5,,OK
+T4_POTION_HEAL,Poção de Cura,Healing Potion,POCAO,Poções,4,0,POTION_HEAL,1200,1050,5,,OK
+T4_POTION_HEAL@1,Poção de Cura,Healing Potion,POCAO,Poções,4,1,POTION_HEAL,1200,1385,5,,OK
+T4_POTION_HEAL@2,Poção de Cura,Healing Potion,POCAO,Poções,4,2,POTION_HEAL,1200,2055,5,,OK
+T4_POTION_HEAL@3,Poção de Cura,Healing Potion,POCAO,Poções,4,3,POTION_HEAL,1200,4055,5,,OK
+T6_POTION_HEAL,Poção de Cura Maior,Major Healing Potion,POCAO,Poções,6,0,POTION_HEAL,4320,3840,5,,OK
+T6_POTION_HEAL@1,Poção de Cura Maior,Major Healing Potion,POCAO,Poções,6,1,POTION_HEAL,4320,4840,5,,OK
+T6_POTION_HEAL@2,Poção de Cura Maior,Major Healing Potion,POCAO,Poções,6,2,POTION_HEAL,4320,6845,5,,OK
+T6_POTION_HEAL@3,Poção de Cura Maior,Major Healing Potion,POCAO,Poções,6,3,POTION_HEAL,4320,12850,5,,OK
+T4_POTION_LAVA,Poção Infernal Menor,Minor Hellfire Potion,POCAO,Poções,4,0,POTION_LAVA,640,560,10,,OK
+T4_POTION_LAVA@1,Poção Infernal Menor,Minor Hellfire Potion,POCAO,Poções,4,1,POTION_LAVA,640,780,10,,OK
+T4_POTION_LAVA@2,Poção Infernal Menor,Minor Hellfire Potion,POCAO,Poções,4,2,POTION_LAVA,640,1230,10,,OK
+T4_POTION_LAVA@3,Poção Infernal Menor,Minor Hellfire Potion,POCAO,Poções,4,3,POTION_LAVA,640,2560,10,,OK
+T6_POTION_LAVA,Poção Infernal,Hellfire Potion,POCAO,Poções,6,0,POTION_LAVA,3360,2940,10,,OK
+T6_POTION_LAVA@1,Poção Infernal,Hellfire Potion,POCAO,Poções,6,1,POTION_LAVA,3360,3610,10,,OK
+T6_POTION_LAVA@2,Poção Infernal,Hellfire Potion,POCAO,Poções,6,2,POTION_LAVA,3360,4940,10,,OK
+T6_POTION_LAVA@3,Poção Infernal,Hellfire Potion,POCAO,Poções,6,3,POTION_LAVA,3360,8950,10,,OK
+T8_POTION_LAVA,Poção Infernal Maior,Major Hellfire Potion,POCAO,Poções,8,0,POTION_LAVA,14400,12720,10,,OK
+T8_POTION_LAVA@1,Poção Infernal Maior,Major Hellfire Potion,POCAO,Poções,8,1,POTION_LAVA,14400,14720,10,,OK
+T8_POTION_LAVA@2,Poção Infernal Maior,Major Hellfire Potion,POCAO,Poções,8,2,POTION_LAVA,14400,18730,10,,OK
+T8_POTION_LAVA@3,Poção Infernal Maior,Major Hellfire Potion,POCAO,Poções,8,3,POTION_LAVA,14400,30730,10,,OK
+T4_POTION_LIFEWARD,Poção Salva-vidas Menor,Minor Lifeward Potion,POCAO,Poções,4,0,POTION_LIFEWARD,640,560,10,,OK
+T4_POTION_LIFEWARD@1,Poção Salva-vidas Menor,Minor Lifeward Potion,POCAO,Poções,4,1,POTION_LIFEWARD,640,780,10,,OK
+T4_POTION_LIFEWARD@2,Poção Salva-vidas Menor,Minor Lifeward Potion,POCAO,Poções,4,2,POTION_LIFEWARD,640,1230,10,,OK
+T4_POTION_LIFEWARD@3,Poção Salva-vidas Menor,Minor Lifeward Potion,POCAO,Poções,4,3,POTION_LIFEWARD,640,2560,10,,OK
+T6_POTION_LIFEWARD,Poção Salva-vidas,Lifeward Potion,POCAO,Poções,6,0,POTION_LIFEWARD,3360,2940,10,,OK
+T6_POTION_LIFEWARD@1,Poção Salva-vidas,Lifeward Potion,POCAO,Poções,6,1,POTION_LIFEWARD,3360,3610,10,,OK
+T6_POTION_LIFEWARD@2,Poção Salva-vidas,Lifeward Potion,POCAO,Poções,6,2,POTION_LIFEWARD,3360,4940,10,,OK
+T6_POTION_LIFEWARD@3,Poção Salva-vidas,Lifeward Potion,POCAO,Poções,6,3,POTION_LIFEWARD,3360,8950,10,,OK
+T8_POTION_LIFEWARD,Poção Salva-vidas Maior,Major Lifeward Potion,POCAO,Poções,8,0,POTION_LIFEWARD,14400,12960,10,,OK
+T8_POTION_LIFEWARD@1,Poção Salva-vidas Maior,Major Lifeward Potion,POCAO,Poções,8,1,POTION_LIFEWARD,14400,14960,10,,OK
+T8_POTION_LIFEWARD@2,Poção Salva-vidas Maior,Major Lifeward Potion,POCAO,Poções,8,2,POTION_LIFEWARD,14400,18960,10,,OK
+T8_POTION_LIFEWARD@3,Poção Salva-vidas Maior,Major Lifeward Potion,POCAO,Poções,8,3,POTION_LIFEWARD,14400,30970,10,,OK
+T3_POTION_MOB_RESET,Poção Calmante Menor,Minor Calming Potion,POCAO,Poções,3,0,POTION_MOB_RESET,640,560,10,,OK
+T3_POTION_MOB_RESET@1,Poção Calmante Menor,Minor Calming Potion,POCAO,Poções,3,1,POTION_MOB_RESET,640,780,10,,OK
+T3_POTION_MOB_RESET@2,Poção Calmante Menor,Minor Calming Potion,POCAO,Poções,3,2,POTION_MOB_RESET,640,1230,10,,OK
+T3_POTION_MOB_RESET@3,Poção Calmante Menor,Minor Calming Potion,POCAO,Poções,3,3,POTION_MOB_RESET,640,2560,10,,OK
+T5_POTION_MOB_RESET,Poção Calmante,Calming Potion,POCAO,Poções,5,0,POTION_MOB_RESET,3360,2940,10,,OK
+T5_POTION_MOB_RESET@1,Poção Calmante,Calming Potion,POCAO,Poções,5,1,POTION_MOB_RESET,3360,3610,10,,OK
+T5_POTION_MOB_RESET@2,Poção Calmante,Calming Potion,POCAO,Poções,5,2,POTION_MOB_RESET,3360,4940,10,,OK
+T5_POTION_MOB_RESET@3,Poção Calmante,Calming Potion,POCAO,Poções,5,3,POTION_MOB_RESET,3360,8950,10,,OK
+T7_POTION_MOB_RESET,Poção Calmante Maior,Major Calming Potion,POCAO,Poções,7,0,POTION_MOB_RESET,14400,12720,10,,OK
+T7_POTION_MOB_RESET@1,Poção Calmante Maior,Major Calming Potion,POCAO,Poções,7,1,POTION_MOB_RESET,14400,14720,10,,OK
+T7_POTION_MOB_RESET@2,Poção Calmante Maior,Major Calming Potion,POCAO,Poções,7,2,POTION_MOB_RESET,14400,18730,10,,OK
+T7_POTION_MOB_RESET@3,Poção Calmante Maior,Major Calming Potion,POCAO,Poções,7,3,POTION_MOB_RESET,14400,30730,10,,OK
+T3_POTION_REVIVE,Poção de Crescimento Menor,Minor Gigantify Potion,POCAO,Poções,3,0,POTION_REVIVE,320,280,5,,OK
+T3_POTION_REVIVE@1,Poção de Crescimento Menor,Minor Gigantify Potion,POCAO,Poções,3,1,POTION_REVIVE,320,390,5,,OK
+T3_POTION_REVIVE@2,Poção de Crescimento Menor,Minor Gigantify Potion,POCAO,Poções,3,2,POTION_REVIVE,320,615,5,,OK
+T3_POTION_REVIVE@3,Poção de Crescimento Menor,Minor Gigantify Potion,POCAO,Poções,3,3,POTION_REVIVE,320,1280,5,,OK
+T5_POTION_REVIVE,Poção de Crescimento,Gigantify Potion,POCAO,Poções,5,0,POTION_REVIVE,1680,1470,5,,OK
+T5_POTION_REVIVE@1,Poção de Crescimento,Gigantify Potion,POCAO,Poções,5,1,POTION_REVIVE,1680,1805,5,,OK
+T5_POTION_REVIVE@2,Poção de Crescimento,Gigantify Potion,POCAO,Poções,5,2,POTION_REVIVE,1680,2470,5,,OK
+T5_POTION_REVIVE@3,Poção de Crescimento,Gigantify Potion,POCAO,Poções,5,3,POTION_REVIVE,1680,4475,5,,OK
+T7_POTION_REVIVE,Poção de Crescimento Maior,Major Gigantify Potion,POCAO,Poções,7,0,POTION_REVIVE,5760,5100,5,,OK
+T7_POTION_REVIVE@1,Poção de Crescimento Maior,Major Gigantify Potion,POCAO,Poções,7,1,POTION_REVIVE,5760,6100,5,,OK
+T7_POTION_REVIVE@2,Poção de Crescimento Maior,Major Gigantify Potion,POCAO,Poções,7,2,POTION_REVIVE,5760,8100,5,,OK
+T7_POTION_REVIVE@3,Poção de Crescimento Maior,Major Gigantify Potion,POCAO,Poções,7,3,POTION_REVIVE,5760,14105,5,,OK
+T3_POTION_SLOWFIELD,Poção Pegajosa Menor,Minor Sticky Potion,POCAO,Poções,3,0,POTION_SLOWFIELD,320,280,5,,OK
+T3_POTION_SLOWFIELD@1,Poção Pegajosa Menor,Minor Sticky Potion,POCAO,Poções,3,1,POTION_SLOWFIELD,320,390,5,,OK
+T3_POTION_SLOWFIELD@2,Poção Pegajosa Menor,Minor Sticky Potion,POCAO,Poções,3,2,POTION_SLOWFIELD,320,615,5,,OK
+T3_POTION_SLOWFIELD@3,Poção Pegajosa Menor,Minor Sticky Potion,POCAO,Poções,3,3,POTION_SLOWFIELD,320,1280,5,,OK
+T5_POTION_SLOWFIELD,Poção Pegajosa,Sticky Potion,POCAO,Poções,5,0,POTION_SLOWFIELD,1680,1470,5,,OK
+T5_POTION_SLOWFIELD@1,Poção Pegajosa,Sticky Potion,POCAO,Poções,5,1,POTION_SLOWFIELD,1680,1805,5,,OK
+T5_POTION_SLOWFIELD@2,Poção Pegajosa,Sticky Potion,POCAO,Poções,5,2,POTION_SLOWFIELD,1680,2470,5,,OK
+T5_POTION_SLOWFIELD@3,Poção Pegajosa,Sticky Potion,POCAO,Poções,5,3,POTION_SLOWFIELD,1680,4475,5,,OK
+T7_POTION_SLOWFIELD,Poção Pegajosa Maior,Major Sticky Potion,POCAO,Poções,7,0,POTION_SLOWFIELD,7200,6360,5,,OK
+T7_POTION_SLOWFIELD@1,Poção Pegajosa Maior,Major Sticky Potion,POCAO,Poções,7,1,POTION_SLOWFIELD,7200,7360,5,,OK
+T7_POTION_SLOWFIELD@2,Poção Pegajosa Maior,Major Sticky Potion,POCAO,Poções,7,2,POTION_SLOWFIELD,7200,9365,5,,OK
+T7_POTION_SLOWFIELD@3,Poção Pegajosa Maior,Major Sticky Potion,POCAO,Poções,7,3,POTION_SLOWFIELD,7200,15365,5,,OK
+T3_POTION_STONESKIN,Poção de Resistência Menor,Minor Resistance Potion,POCAO,Poções,3,0,POTION_STONESKIN,320,280,5,,OK
+T3_POTION_STONESKIN@1,Poção de Resistência Menor,Minor Resistance Potion,POCAO,Poções,3,1,POTION_STONESKIN,320,390,5,,OK
+T3_POTION_STONESKIN@2,Poção de Resistência Menor,Minor Resistance Potion,POCAO,Poções,3,2,POTION_STONESKIN,320,615,5,,OK
+T3_POTION_STONESKIN@3,Poção de Resistência Menor,Minor Resistance Potion,POCAO,Poções,3,3,POTION_STONESKIN,320,1280,5,,OK
+T5_POTION_STONESKIN,Poção de Resistência,Resistance Potion,POCAO,Poções,5,0,POTION_STONESKIN,1680,1470,5,,OK
+T5_POTION_STONESKIN@1,Poção de Resistência,Resistance Potion,POCAO,Poções,5,1,POTION_STONESKIN,1680,1805,5,,OK
+T5_POTION_STONESKIN@2,Poção de Resistência,Resistance Potion,POCAO,Poções,5,2,POTION_STONESKIN,1680,2470,5,,OK
+T5_POTION_STONESKIN@3,Poção de Resistência,Resistance Potion,POCAO,Poções,5,3,POTION_STONESKIN,1680,4475,5,,OK
+T7_POTION_STONESKIN,Poção de Resistência Maior,Major Resistance Potion,POCAO,Poções,7,0,POTION_STONESKIN,7200,6360,5,,OK
+T7_POTION_STONESKIN@1,Poção de Resistência Maior,Major Resistance Potion,POCAO,Poções,7,1,POTION_STONESKIN,7200,7360,5,,OK
+T7_POTION_STONESKIN@2,Poção de Resistência Maior,Major Resistance Potion,POCAO,Poções,7,2,POTION_STONESKIN,7200,9365,5,,OK
+T7_POTION_STONESKIN@3,Poção de Resistência Maior,Major Resistance Potion,POCAO,Poções,7,3,POTION_STONESKIN,7200,15365,5,,OK
+T4_POTION_TORNADO,Tornado Engarrafado Menor,Minor Tornado in a Bottle,POCAO,Poções,4,0,POTION_TORNADO,640,560,10,,OK
+T4_POTION_TORNADO@1,Tornado Engarrafado Menor,Minor Tornado in a Bottle,POCAO,Poções,4,1,POTION_TORNADO,640,780,10,,OK
+T4_POTION_TORNADO@2,Tornado Engarrafado Menor,Minor Tornado in a Bottle,POCAO,Poções,4,2,POTION_TORNADO,640,1230,10,,OK
+T4_POTION_TORNADO@3,Tornado Engarrafado Menor,Minor Tornado in a Bottle,POCAO,Poções,4,3,POTION_TORNADO,640,2560,10,,OK
+T6_POTION_TORNADO,Tornado Engarrafado,Tornado in a Bottle,POCAO,Poções,6,0,POTION_TORNADO,3360,2940,10,,OK
+T6_POTION_TORNADO@1,Tornado Engarrafado,Tornado in a Bottle,POCAO,Poções,6,1,POTION_TORNADO,3360,3610,10,,OK
+T6_POTION_TORNADO@2,Tornado Engarrafado,Tornado in a Bottle,POCAO,Poções,6,2,POTION_TORNADO,3360,4940,10,,OK
+T6_POTION_TORNADO@3,Tornado Engarrafado,Tornado in a Bottle,POCAO,Poções,6,3,POTION_TORNADO,3360,8950,10,,OK
+T8_POTION_TORNADO,Tornado Engarrafado Maior,Major Tornado in a Bottle,POCAO,Poções,8,0,POTION_TORNADO,14400,12960,10,,OK
+T8_POTION_TORNADO@1,Tornado Engarrafado Maior,Major Tornado in a Bottle,POCAO,Poções,8,1,POTION_TORNADO,14400,14960,10,,OK
+T8_POTION_TORNADO@2,Tornado Engarrafado Maior,Major Tornado in a Bottle,POCAO,Poções,8,2,POTION_TORNADO,14400,18960,10,,OK
+T8_POTION_TORNADO@3,Tornado Engarrafado Maior,Major Tornado in a Bottle,POCAO,Poções,8,3,POTION_TORNADO,14400,30970,10,,OK
