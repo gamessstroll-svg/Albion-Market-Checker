@@ -17,7 +17,9 @@
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
   header { padding:18px 20px 6px; max-width:1100px; margin:0 auto; }
-  h1 { margin:0; font-size:22px; }
+  .nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-right:16px; padding-bottom:3px; }
+  .nav a.on { color:var(--accent); border-bottom:2px solid var(--accent); }
+  h1 { margin:8px 0 0; font-size:22px; }
   .sub { color:var(--muted); font-size:13px; }
   main { max-width:1100px; margin:0 auto; padding:10px 20px 40px; }
   .filters { display:grid; grid-template-columns:2fr repeat(4,1fr); gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
@@ -60,6 +62,7 @@
 </head>
 <body>
 <header>
+  <nav class="nav"><a href="index.html" class="on">Mercado</a><a href="pocoes.html">Poções</a></nav>
   <h1>⚗️ Mercado Albion</h1>
   <div class="sub">Preços do Albion Online Data Project · servidor Américas</div>
 </header>
