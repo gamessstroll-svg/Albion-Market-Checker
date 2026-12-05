@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craft de Poções – Albion Américas</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#ffffff; --text:#25221c; --muted:#6f685c; --line:#e3ded2; --accent:#b5651d; --good:#d6efd0; --bad:#f8d7d3; --head:#efe9da; --input:#fffdf8; --neg:#b3261e; --pos:#1e7a34; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17150f; --card:#201d15; --text:#ece6d6; --muted:#a39a85; --line:#3a3526; --accent:#e0a050; --good:#2f4a2a; --bad:#5a2a26; --head:#2a261a; --input:#17150f; --neg:#ff8a80; --pos:#8bd48f; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header, main { max-width:1200px; margin:0 auto; padding:0 20px; }
+  header { padding-top:14px; }
+  nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-right:16px; padding-bottom:3px; }
+  nav a.on { color:var(--accent); border-bottom:2px solid var(--accent); }
+  h1 { margin:8px 0 0; font-size:21px; } h2 { font-size:16px; margin:22px 0 8px; }
+  .sub { color:var(--muted); font-size:12px; }
+  main { padding-bottom:50px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px 14px; }
+  label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); font-weight:600; }
+  label.ck { flex-direction:row; align-items:center; gap:7px; font-weight:500; color:var(--text); font-size:13px; }
+  input[type=number], select { font:inherit; color:var(--text); background:var(--input); border:1px solid var(--line); border-radius:7px; padding:6px 8px; width:100%; }
+  td input[type=number] { width:90px; padding:3px 6px; } td select { padding:3px 4px; width:auto; max-width:140px; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:7px 14px; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+  .row label { min-width:130px; }
+  .warn { color:var(--neg); font-weight:600; font-size:12px; } .note { color:var(--muted); font-size:12px; }
+  details { margin-top:10px; } summary { cursor:pointer; font-weight:600; color:var(--accent); }
+  .wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:6px 9px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); }
+  th { background:var(--head); font-size:11px; color:var(--muted); }
+  th:first-child, td:first-child { text-align:left; }
+  tr.click { cursor:pointer; } tr.click:hover td { background:var(--head); } tr.sel td { background:var(--head); font-weight:700; }
+  td.best { background:var(--good); font-weight:700; } td.neg { color:var(--neg); } td.pos { color:var(--pos); }
+  td.old { background:var(--bad); } .muted { color:var(--muted); font-size:11px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:10px 0; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:9px; padding:8px 11px; }
+  .stat b { display:block; font-size:17px; } .stat span { font-size:11px; color:var(--muted); }
+  .badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; background:var(--head); color:var(--muted); margin-left:4px; }
+  .spec { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px 14px; margin-top:8px; }
+  .spec label { flex-direction:row; align-items:center; justify-content:space-between; font-weight:500; color:var(--text); }
+  .spec input { width:68px; }
+  #status { margin:8px 2px; font-size:12px; color:var(--muted); } #status.err { color:var(--neg); font-weight:600; }
+  footer { max-width:1200px; margin:0 auto; padding:0 20px 30px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <nav><a href="index.html">Mercado</a><a href="pocoes.html" class="on">Poções</a></nav>
+  <h1>⚗️ Craft de Poções</h1>
+  <div class="sub">Receitas do jogo · preços do Albion Online Data Project · servidor Américas · tudo recalcula na hora</div>
+</header>
+<main>
+  <section class="box">
+    <div class="grid">
+      <label class="ck"><input type="checkbox" id="premium"> Tenho Premium (taxa de venda menor)</label>
+      <label class="ck"><input type="checkbox" id="bBase"> Bônus base <span class="note">(+18%, desmarque em ilha)</span></label>
+      <label class="ck"><input type="checkbox" id="bCidade"> Bônus da cidade <span class="note">(+15% em Brecilien)</span></label>
+      <div class="row" style="gap:6px">
+        <label class="ck"><input type="checkbox" id="bEvento"> Evento diário</label>
+        <select id="evVal" style="width:80px"><option value="10">+10%</option><option value="20">+20%</option></select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label>Taxa da estação (prata por 100 de nutrição)
+        <input type="number" id="taxa" min="0" step="1" placeholder="digite o valor de hoje">
+        <span id="taxaInfo" class="note"></span></label>
+      <label>Foco disponível <input type="number" id="focoDia" min="0" max="30000" step="100"><span class="note">recupera 10.000/dia · acumula até 30.000</span></label>
+      <label class="ck" style="align-self:center"><input type="checkbox" id="usarFoco"> Usar foco</label>
+      <label>Meta de poções <input type="number" id="meta" min="0" step="5" placeholder="sem meta"><span class="note" id="metaInfo"></span></label>
+      <label>Comprar ingredientes em
+        <select id="cidCompra"></select></label>
+      <label>Vender a poção em
+        <select id="cidVenda"></select></label>
+      <label>Modo de venda
+        <select id="modoVenda"><option value="order">Pedido de venda</option><option value="instant">Venda imediata</option><option value="auto">Automático (maior receita)</option></select></label>
+    </div>
+    <details>
+      <summary>Spec e maestria (cada jogador preenche a sua)</summary>
+      <div class="row" style="margin-top:8px"><label>Nível de Alquimista (maestria, 0–100) <input type="number" id="mastery" min="0" max="100"></label>
+        <span class="note" id="specTotal"></span></div>
+      <div class="spec" id="specBox"></div>
+    </details>
+    <details>
+      <summary>Ajustes avançados (valores do jogo)</summary>
+      <div class="grid" style="margin-top:8px">
+        <label>Bônus base (%) <input type="number" id="pbBase" step="0.1"></label>
+        <label>Bônus da cidade (%) <input type="number" id="pbCidade" step="0.1"></label>
+        <label>Bônus do foco (%) <input type="number" id="pbFoco" step="0.1"></label>
+        <label>Taxa de venda com Premium (%) <input type="number" id="taxPrem" step="0.1"></label>
+        <label>Taxa de venda sem Premium (%) <input type="number" id="taxNorm" step="0.1"></label>
+        <label>Taxa de ordem (%) <input type="number" id="orderFee" step="0.1"></label>
+        <label>Pedido de compra: + prata acima do maior pedido <input type="number" id="ajCompra" step="1"></label>
+        <label>Pedido de venda: − prata abaixo do menor anúncio <input type="number" id="ajVenda" step="1"></label>
+        <label>Preço velho a partir de (horas) <input type="number" id="stale" min="1"></label>
+        <label class="ck"><input type="checkbox" id="ignoreStale"> Ignorar preços velhos no cálculo</label>
+      </div>
+    </details>
+  </section>
+
+  <section class="box row">
+    <label>Tier <select id="tier"></select></label>
+    <label>Encantamento <select id="ench"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+    <button id="refresh">Atualizar preços</button>
+    <span id="status">Carregando receitas…</span>
+  </section>
+
+  <h2>Qual poção vale a pena? <span class="note">(clique numa linha para ver os ingredientes)</span></h2>
+  <div class="wrap"><table id="over"></table></div>
+
+  <div id="detail"></div>
+</main>
+<footer>
+  <b>Compra na hora</b> = aceita o menor pedido de venda (sem taxa). <b>Pedido de compra</b> = você abre uma ordem acima da maior atual e paga a taxa de ordem.
+  <b>Pedido de venda</b> = anuncia a poção (taxa de venda + taxa de ordem). <b>Venda imediata</b> = aceita o maior pedido de compra (só a taxa de venda).
+  O foco por craft vem do jogo (foco base × poções por craft) e cai pela metade a cada 10.000 de eficiência. Artefatos não retornam no craft.
+  Preços dependem de jogadores com o Albion Data Client: confira a idade de cada preço.
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const API_DIRECT = 'https://west.albion-online-data.com/api/v2/stats/prices/';
+  const API_PROXY = '/api/prices';
+  const CITIES = ['Brecilien','Caerleon','Lymhurst','Bridgewatch','Martlock','Fort Sterling','Thetford'];
+  const MAX_URL = 3500, CACHE_MS = 120000, MASTERY_PTS = 30, SPEC_PE = 250;
+  // [BaseID, nome, bônus geral por nível] – bônus específico da própria poção = 250 por nível
+  const SPEC = [['ALCOHOL','Álcool',22.5],['POTION_CLEANSE','Invisibilidade',22.5],['POTION_COOLDOWN','Venenosa',22.5],['POTION_SLOWFIELD','Pegajosa',22.5],
+    ['POTION_STONESKIN','Resistência',22.5],['POTION_REVIVE','Crescimento',22.5],['POTION_ENERGY','Energia',22.5],['POTION_HEAL','Cura',22.5],
+    ['POTION_LIFEWARD','Salva-Vidas',11.25],['POTION_TORNADO','Tornado Engarrafado',11.25],['POTION_GATHER','Coleta',11.25],['POTION_LAVA','Infernal',11.25],
+    ['POTION_BERSERK','Fúria',11.25],['POTION_ACID','Ácida',11.25],['POTION_CLEANSE2','Purificadora',11.25],['POTION_MOB_RESET','Calmante',11.25]];
+  const DEF = { premium:true, bBase:true, bCidade:true, bEvento:false, evVal:'10', taxa:'', focoDia:10000, usarFoco:true, meta:'', cidCompra:'auto', cidVenda:'auto', modoVenda:'order',
+    mastery:0, pbBase:18, pbCidade:15, pbFoco:59, taxPrem:4, taxNorm:8, orderFee:2.5, ajCompra:1, ajVenda:0, stale:24, ignoreStale:false, tier:'3', ench:'0' };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const fmt = n => Math.round(n).toLocaleString('pt-BR');
+  const S = { recipes:{}, names:{}, prices:{}, spec:{}, over:{}, sel:null, taxaAt:0, priceAt:0 };
+  let useProxy = false, seq = 0;
+  const cache = new Map();
+
+  // ---------- utilidades ----------
+  const baseOf = id => id.replace(/^T\d_/, '').replace(/@\d$/, '');
+  const tierOf = id => +id.match(/^T(\d)/)[1];
+  const enchOf = id => +(id.split('@')[1] || 0);
+  const nameOf = id => (S.names[id] || id);
+  function parseDate(s) { if (!s || String(s).indexOf('0001') === 0) return null; const d = new Date(/Z$|[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z'); return isNaN(d) ? null : d; }
+  const ageH = d => d ? (Date.now() - d.getTime()) / 36e5 : null;
+  const fmtAge = h => h === null || h === undefined ? '' : h < 1 ? '<1 h' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' d';
+
+  // ---------- estado / persistência ----------
+  function readC() {
+    const n = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+    return { premium:$('premium').checked, bBase:$('bBase').checked, bCidade:$('bCidade').checked, bEvento:$('bEvento').checked, evVal:n('evVal') / 100,
+      taxa:n('taxa'), taxaSet:$('taxa').value !== '', focoDia:Math.min(30000, n('focoDia')), usarFoco:$('usarFoco').checked, meta:Math.max(0, Math.floor(n('meta'))), cidCompra:$('cidCompra').value, cidVenda:$('cidVenda').value, modoVenda:$('modoVenda').value,
+      mastery:Math.min(100, Math.max(0, n('mastery'))), pbBase:n('pbBase') / 100, pbCidade:n('pbCidade') / 100, pbFoco:n('pbFoco') / 100,
+      taxPrem:n('taxPrem') / 100, taxNorm:n('taxNorm') / 100, orderFee:n('orderFee') / 100, ajCompra:n('ajCompra'), ajVenda:n('ajVenda'),
+      stale:n('stale') || 24, ignoreStale:$('ignoreStale').checked, tier:$('tier').value, ench:+$('ench').value };
+  }
+  function save() {
+    try {
+      const v = {}; Object.keys(DEF).forEach(k => { const el = $(k); v[k] = el.type === 'checkbox' ? el.checked : el.value; });
+      localStorage.setItem('albion-pocoes', JSON.stringify({ v, spec:S.spec, over:S.over, sel:S.sel, taxaAt:S.taxaAt }));
+    } catch (e) {}
+  }
+  function load() {
+    let p = {}; try { p = JSON.parse(localStorage.getItem('albion-pocoes') || '{}'); } catch (e) {}
+    const v = Object.assign({}, DEF, p.v || {});
+    Object.keys(DEF).forEach(k => { const el = $(k); if (!el) return; if (el.type === 'checkbox') el.checked = !!v[k]; else el.value = v[k]; });
+    S.spec = p.spec || {}; S.over = p.over || {}; S.sel = p.sel || null; S.taxaAt = p.taxaAt || 0;
+  }
+
+  // ---------- API ----------
+  function chunkIds(ids, extra) {
+    const out = []; let cur = [], len = 0;
+    ids.forEach(id => { if (cur.length && len + id.length + 1 + extra > MAX_URL) { out.push(cur); cur = []; len = 0; } cur.push(id); len += id.length + 1; });
+    if (cur.length) out.push(cur); return out;
+  }
+  async function getJson(chunk, locs) {
+    const q = '&qualities=1';
+    if (!useProxy) {
+      try { const r = await fetch(API_DIRECT + chunk.join(',') + '?locations=' + locs + q); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+      catch (e) { useProxy = true; }
+    }
+    const r2 = await fetch(API_PROXY + '?items=' + encodeURIComponent(chunk.join(',')) + '&locations=' + locs + q);
+    if (!r2.ok) throw new Error('proxy HTTP ' + r2.status);
+    return await r2.json();
+  }
+  async function fetchPrices(ids, force) {
+    const key = ids.join(',');
+    const hit = cache.get(key);
+    if (!force && hit && Date.now() - hit.t < CACHE_MS) return hit.data;
+    const locs = CITIES.map(encodeURIComponent).join(',');
+    const chunks = chunkIds(ids, locs.length + 40), out = [];
+    for (let i = 0; i < chunks.length; i += 3) { const part = await Promise.all(chunks.slice(i, i + 3).map(c => getJson(c, locs))); part.forEach(p => p.forEach(r => out.push(r))); }
+    cache.set(key, { t:Date.now(), data:out }); return out;
+  }
+  function recipeIds(tier, ench) { return Object.keys(S.recipes).filter(id => tierOf(id) === +tier && enchOf(id) === +ench).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'pt-BR')); }
+  function setStatus(m, err) { const s = $('status'); s.textContent = m; s.className = err ? 'err' : ''; }
+
+  async function loadPrices(force) {
+    const my = ++seq, c = readC(), pots = recipeIds(c.tier, c.ench);
+    if (!pots.length) { render(); return; }
+    const ids = new Set(pots); pots.forEach(p => S.recipes[p].r.forEach(i => ids.add(i[0])));
+    setStatus('Buscando preços de ' + ids.size + ' itens…'); $('refresh').disabled = true;
+    try {
+      const recs = await fetchPrices(Array.from(ids), force);
+      if (my !== seq) return;
+      recs.forEach(r => { if (+r.quality !== 1) return;
+        S.prices[r.item_id + '|' + r.city] = { sell:r.sell_price_min > 0 ? r.sell_price_min : 0, sD:parseDate(r.sell_price_min_date), buy:r.buy_price_max > 0 ? r.buy_price_max : 0, bD:parseDate(r.buy_price_max_date) }; });
+      S.priceAt = Date.now();
+      setStatus('Preços de ' + new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) + (useProxy ? ' · via proxy' : '') + ' · ' + ids.size + ' itens');
+    } catch (e) { if (my === seq) setStatus('Não consegui consultar a API de preços (' + e.message + ').', true); }
+    finally { if (my === seq) $('refresh').disabled = false; }
+    render();
+  }
+
+  // ---------- cálculo ----------
+  const pr = (item, city) => S.prices[item + '|' + city];
+  const fresh = (d, c) => !c.ignoreStale || (d && ageH(d) <= c.stale);
+
+  function evalIng(item, c) {
+    const ov = S.over[item] || {}, man = +ov.manual || 0, cityPref = ov.city || c.cidCompra, modePref = ov.mode || 'auto';
+    const cities = cityPref === 'auto' ? CITIES : [cityPref];
+    let bi = null, bo = null;
+    cities.forEach(ct => {
+      const p = pr(item, ct); if (!p) return;
+      if (p.sell > 0 && fresh(p.sD, c) && (!bi || p.sell < bi.unit)) bi = { unit:p.sell, city:ct, age:ageH(p.sD), mode:'instant' };
+      if (p.buy > 0 && fresh(p.bD, c)) { const u = (p.buy + c.ajCompra) * (1 + c.orderFee); if (!bo || u < bo.unit) bo = { unit:u, city:ct, age:ageH(p.bD), mode:'order' }; }
+    });
+    let use = null;
+    if (man > 0) use = { unit:man, city:'manual', mode:'manual', age:null };
+    else if (modePref === 'instant') use = bi; else if (modePref === 'order') use = bo;
+    else use = bi && bo ? (bo.unit < bi.unit ? bo : bi) : (bi || bo);
+    return { bi, bo, use, man };
+  }
+
+  function evalSale(rid, c) {
+    const ov = S.over['sale:' + rid] || {}, man = +ov.manual || 0, cityPref = ov.city || c.cidVenda, modePref = ov.mode || c.modoVenda;
+    const cities = cityPref === 'auto' ? CITIES : [cityPref], st = c.premium ? c.taxPrem : c.taxNorm;
+    let bo = null, bi = null;
+    cities.forEach(ct => {
+      const p = pr(rid, ct); if (!p) return;
+      if (p.sell > 0 && fresh(p.sD, c)) { const price = Math.max(1, p.sell - c.ajVenda), net = price * (1 - st - c.orderFee); if (!bo || net > bo.net) bo = { price, net, city:ct, age:ageH(p.sD), mode:'order' }; }
+      if (p.buy > 0 && fresh(p.bD, c)) { const net = p.buy * (1 - st); if (!bi || net > bi.net) bi = { price:p.buy, net, city:ct, age:ageH(p.bD), mode:'instant' }; }
+    });
+    let use = null;
+    if (man > 0) use = { price:man, net:man * (1 - st - c.orderFee), city:'manual', mode:'manual', age:null };
+    else if (modePref === 'order') use = bo; else if (modePref === 'instant') use = bi; else use = bo && bi ? (bi.net > bo.net ? bi : bo) : (bo || bi);
+    return { bo, bi, use };
+  }
+
+  function efficiency(base, c) {
+    let e = MASTERY_PTS * c.mastery;
+    SPEC.forEach(([b, , pg]) => { e += (+S.spec[b] || 0) * pg; });
+    return e + (+S.spec[base] || 0) * SPEC_PE;
+  }
+
+  function evalPotion(rid, c) {
+    const r = S.recipes[rid], pb0 = (c.bBase ? c.pbBase : 0) + (c.bCidade ? c.pbCidade : 0) + (c.bEvento ? c.evVal : 0);
+    const rrrN = pb0 / (1 + pb0), rrrF = (pb0 + c.pbFoco) / (1 + pb0 + c.pbFoco);
+    const ings = r.r.map(([id, qty, ret0]) => {
+      const ov = S.over[id] || {}, ret = ov.ret === undefined ? !!ret0 : !!ov.ret;
+      return { id, qty, ret, ev:evalIng(id, c) };
+    });
+    const missing = ings.filter(i => !i.ev.use);
+    let grossF = 0, grossN = 0;
+    ings.forEach(i => { if (!i.ev.use) return; const u = i.ev.use.unit * i.qty; grossF += u * (i.ret ? 1 - rrrF : 1); grossN += u * (i.ret ? 1 - rrrN : 1); });
+    const fee = r.nu * c.taxa / 100, sale = evalSale(rid, c);
+    const costF = grossF + fee, costN = grossN + fee;
+    const revenue = sale.use ? r.n * sale.use.net : null;
+    const eff = efficiency(baseOf(rid), c), focusCraft = Math.max(1, Math.ceil(r.fc * Math.pow(0.5, eff / 10000)));
+    const crafts = Math.floor(c.focoDia / focusCraft);   // crafts que o foco disponível cobre
+    const ok = !missing.length && revenue !== null;
+    const profF = ok ? revenue - costF : null, profN = ok ? revenue - costN : null;
+    const ages = ings.map(i => i.ev.use && i.ev.use.age).concat([sale.use && sale.use.age]).filter(a => a !== null && a !== undefined);
+    const old = ages.some(a => a > c.stale);
+    // meta de poções: crafts inteiros; os primeiros usam o foco disponível, o resto sai sem foco
+    let M = null;
+    if (c.meta > 0) {
+      const nCr = Math.ceil(c.meta / r.n), cW = c.usarFoco ? Math.min(nCr, crafts) : 0, cN = nCr - cW;
+      M = { nCr, cW, cN, potions:nCr * r.n, potW:cW * r.n, potN:cN * r.n, focusUsed:cW * focusCraft, focusLeft:c.focoDia - cW * focusCraft,
+        cost: ok ? cW * costF + cN * costN : null, rev: ok ? nCr * revenue : null, profit: ok ? cW * profF + cN * profN : null,
+        buy: ings.map(i => ({ id:i.id, need:i.qty * nCr, units:i.qty * (i.ret ? cW * (1 - rrrF) + cN * (1 - rrrN) : nCr) })) };
+    }
+    let status = 'OK';
+    if (missing.length) status = 'Sem preço: ' + nameOf(missing[0].id) + (missing.length > 1 ? ' +' + (missing.length - 1) : '');
+    else if (!sale.use) status = 'Sem preço de venda'; else if (old) status = '⚠ preço velho';
+    return { rid, r, ings, sale, rrrF, rrrN, fee, costF, costN, grossF, grossN, revenue, eff, focusCraft, crafts, profF, profN,
+      M, profDia: ok ? crafts * profF : null, extraFoco: ok && focusCraft ? (profF - profN) / focusCraft : null, ok, status };
+  }
+
+  // ---------- tela ----------
+  const opt = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(sel) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>';
+  const cls = v => v === null ? '' : v < 0 ? 'neg' : 'pos';
+  const money = v => v === null || v === undefined ? '—' : fmt(v);
+
+  function render() {
+    const c = readC();
+    renderTaxaInfo(c); renderSpecTotal();
+    { const mi = $('metaInfo'); const ex = recipeIds(c.tier, c.ench)[0]; mi.textContent = c.meta > 0 && ex ? 'Cada craft rende 5 ou 10 poções: a meta sobe para fechar crafts inteiros.' : ''; }
+    const ids = recipeIds(c.tier, c.ench);
+    const rows = ids.map(id => evalPotion(id, c));
+    const mode = c.meta > 0 ? 'meta' : (c.usarFoco ? 'foco' : 'semfoco');
+    const key = x => mode === 'meta' ? (x.M ? x.M.profit : null) : mode === 'foco' ? x.profDia : x.profN;
+    const sorted = rows.slice().sort((a, b) => (key(b) === null ? -1e15 : key(b)) - (key(a) === null ? -1e15 : key(a)));
+    if (!S.sel || ids.indexOf(S.sel) < 0) S.sel = sorted.length ? sorted[0].rid : null;   // abre na poção mais lucrativa
+    const best = sorted.length && key(sorted[0]) !== null && key(sorted[0]) > 0 ? sorted[0].rid : null;
+    const th = t => '<th>' + t + '</th>';
+    let h = '<thead><tr>' + th('Poção') + (mode === 'meta' ? th('Crafts' + (c.usarFoco ? '<br>c/ foco + s/ foco' : '')) + (c.usarFoco ? th('Foco usado') : '') + th('Custo total') + th('Receita total') + th('Lucro total')
+      : mode === 'foco' ? th('Foco/craft') + th('Crafts/dia') + th('Custo/craft<br>(c/ foco)') + th('Receita/craft') + th('Lucro/craft<br>c/ foco') + th('Lucro/craft<br>s/ foco') + th('Lucro/dia<br>c/ foco')
+      : th('Custo/craft<br>(s/ foco)') + th('Receita/craft') + th('Lucro/craft') + th('Lucro/poção')) + th('Venda') + th('Status') + '</tr></thead><tbody>';
+    sorted.forEach(x => {
+      const s = x.sale.use, td = (v, k) => '<td' + (k ? ' class="' + k + '"' : '') + '>' + v + '</td>', hl = x.rid === best ? 'best' : '';
+      let cells;
+      if (mode === 'meta') {
+        const M = x.M;
+        cells = td(M ? (c.usarFoco ? M.cW + ' + ' + M.cN : M.nCr) + ' <span class="muted">(' + M.potions + ' poções)</span>' : '—') + (c.usarFoco ? td(M ? fmt(M.focusUsed) : '—') : '')
+          + td(money(M && M.cost)) + td(money(M && M.rev)) + td(money(M && M.profit), hl || cls(M ? M.profit : null));
+      } else if (mode === 'foco') {
+        cells = td(fmt(x.focusCraft)) + td(x.crafts) + td(money(x.ok ? x.costF : null)) + td(money(x.revenue)) + td(money(x.profF), cls(x.profF)) + td(money(x.profN), cls(x.profN)) + td(money(x.profDia), hl || cls(x.profDia));
+      } else {
+        cells = td(money(x.ok ? x.costN : null)) + td(money(x.revenue)) + td(money(x.profN), hl || cls(x.profN)) + td(money(x.ok ? x.profN / x.r.n : null), cls(x.profN));
+      }
+      h += '<tr class="click' + (x.rid === S.sel ? ' sel' : '') + '" data-rid="' + esc(x.rid) + '"><td>' + esc(nameOf(x.rid)) + ' <span class="muted">×' + x.r.n + '</span></td>' + cells
+        + td(s ? esc(s.city === 'manual' ? 'manual' : s.city) + ' <span class="muted">' + (s.mode === 'order' ? 'pedido' : s.mode === 'instant' ? 'imediata' : '') + '</span>' : '—')
+        + td(esc(x.status), x.status === 'OK' ? '' : 'neg') + '</tr>';
+    });
+    $('over').innerHTML = ids.length ? h + '</tbody>' : '<tbody><tr><td>Nenhuma poção nesse tier/encantamento.</td></tr></tbody>';
+    renderDetail(rows.find(x => x.rid === S.sel), c);
+    save();
+  }
+
+  function renderTaxaInfo(c) {
+    const el = $('taxaInfo');
+    if (!c.taxaSet) { el.className = 'warn'; el.textContent = 'Preencha: sem isso a taxa da estação conta como 0.'; return; }
+    const h = (Date.now() - S.taxaAt) / 36e5;
+    if (!S.taxaAt || h > 6) { el.className = 'warn'; el.textContent = 'Digitada há ' + (S.taxaAt ? fmtAge(h) : 'tempo desconhecido') + ' – confirme o valor de hoje.'; }
+    else { el.className = 'note'; el.textContent = 'Digitada há ' + (h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : Math.round(h) + ' h') + '.'; }
+  }
+  function renderSpecTotal() {
+    const tot = SPEC.reduce((a, [b]) => a + (+S.spec[b] || 0), 0);
+    $('specTotal').textContent = 'Níveis de spec: ' + tot + ' / ' + SPEC.length * 100 + ' (restam ' + (SPEC.length * 100 - tot) + ')';
+  }
+
+  function renderDetail(x, c) {
+    const box = $('detail');
+    if (!x) { box.innerHTML = ''; return; }
+    const sale = x.sale, su = sale.use, tag = (m) => m === 'order' ? 'pedido' : m === 'instant' ? 'na hora' : m === 'manual' ? 'manual' : '';
+    let h = '<h2>' + esc(nameOf(x.rid)) + ' <span class="badge">T' + tierOf(x.rid) + '.' + enchOf(x.rid) + '</span><span class="badge">' + x.r.n + ' poções por craft</span></h2>';
+    const foco = c.usarFoco, M = x.M, rr = foco ? x.rrrF : x.rrrN;
+    let cards = '';
+    if (foco) cards += st('Foco por craft', fmt(x.focusCraft), 'base ' + fmt(x.r.fc) + ' · eficiência ' + (Math.round(x.eff * 10) / 10).toLocaleString('pt-BR'))
+      + st('Crafts com o foco disponível', x.crafts, x.crafts * x.r.n + ' poções');
+    cards += st('Retorno de recursos', (rr * 100).toFixed(1) + '%' + (foco ? ' c/ foco' : ' sem foco'), foco ? (x.rrrN * 100).toFixed(1) + '% sem foco' : '')
+      + st('Taxa da estação', fmt(x.fee), x.r.nu + ' de nutrição')
+      + st('Custo por craft', x.ok ? fmt(foco ? x.costF : x.costN) : '—', foco && x.ok ? 'sem foco: ' + fmt(x.costN) : '')
+      + st('Receita por craft', money(x.revenue), su ? esc(su.city) + ' · ' + tag(su.mode) + (su.age !== null && su.age !== undefined ? ' · ' + fmtAge(su.age) : '') : '')
+      + st('Lucro por craft' + (foco ? ' c/ foco' : ''), money(foco ? x.profF : x.profN), foco ? 'sem foco: ' + money(x.profN) : 'por poção: ' + money(x.ok ? x.profN / x.r.n : null));
+    if (!M && foco) cards += st('Lucro por dia c/ foco', money(x.profDia), x.extraFoco === null ? '' : 'foco rende +' + (Math.round(x.extraFoco * 100) / 100).toLocaleString('pt-BR') + ' prata cada');
+    if (M) {
+      cards += st('Meta', M.potions + ' poções', M.nCr + ' crafts' + (M.potions !== c.meta ? ' (meta pedida: ' + c.meta + ')' : ''));
+      if (foco) cards += st('Com foco', M.cW + ' crafts', M.potW + ' poções · usa ' + fmt(M.focusUsed) + ' de ' + fmt(c.focoDia) + ' de foco')
+        + st('Sem foco', M.cN + ' crafts', M.potN + ' poções' + (M.cN > 0 ? ' · o foco não cobre tudo' : ''));
+      cards += st('Custo total', money(M.cost), '') + st('Receita total', money(M.rev), '') + st('Lucro total da meta', money(M.profit), M.profit !== null && M.potions ? 'por poção: ' + fmt(M.profit / M.potions) : '');
+    }
+    h += '<div class="stats">' + cards + '</div>';
+    h += '<div class="wrap"><table><thead><tr><th>Ingrediente</th><th>Qtd</th><th>Retorna</th><th>Cidade</th><th>Modo</th><th>Compra na hora</th><th>Pedido de compra<br>(c/ ajuste e taxa)</th><th>Usado</th><th>Custo no craft<br>(' + (foco ? 'c/ foco' : 's/ foco') + ')</th>' + (M ? '<th>Comprar p/ a meta<br>(já com retorno)</th>' : '') + '<th>Preço manual</th></tr></thead><tbody>';
+    x.ings.forEach(i => {
+      const ov = S.over[i.id] || {}, e = i.ev, u = e.use;
+      const old = a => a !== null && a !== undefined && a > c.stale ? ' old' : '';
+      h += '<tr><td>' + esc(nameOf(i.id)) + ' <span class="muted">T' + tierOf(i.id) + '</span></td><td>' + i.qty + '</td>'
+        + '<td><input type="checkbox" data-o="' + esc(i.id) + '" data-f="ret"' + (i.ret ? ' checked' : '') + '></td>'
+        + '<td><select data-o="' + esc(i.id) + '" data-f="city">' + opt('', 'Padrão', ov.city || '') + opt('auto', 'Mais barata', ov.city || '') + CITIES.map(ct => opt(ct, ct, ov.city || '')).join('') + '</select></td>'
+        + '<td><select data-o="' + esc(i.id) + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></td>'
+        + '<td class="' + (u && u.mode === 'instant' ? 'best' : '') + old(e.bi && e.bi.age) + '">' + (e.bi ? fmt(e.bi.unit) + ' <span class="muted">' + esc(e.bi.city) + ' · ' + fmtAge(e.bi.age) + '</span>' : '—') + '</td>'
+        + '<td class="' + (u && u.mode === 'order' ? 'best' : '') + old(e.bo && e.bo.age) + '">' + (e.bo ? fmt(e.bo.unit) + ' <span class="muted">' + esc(e.bo.city) + ' · ' + fmtAge(e.bo.age) + '</span>' : '—') + '</td>'
+        + '<td>' + (u ? fmt(u.unit) + ' <span class="muted">' + (u.city === 'manual' ? 'manual' : esc(u.city) + ' · ' + tag(u.mode)) + '</span>' : '<span class="neg">sem preço</span>') + '</td>'
+        + '<td>' + (u ? fmt(u.unit * i.qty * (i.ret ? 1 - rr : 1)) : '—') + '</td>'
+        + (M ? '<td>' + Math.ceil(M.buy.find(b => b.id === i.id).units).toLocaleString('pt-BR') + ' <span class="muted">de ' + M.buy.find(b => b.id === i.id).need.toLocaleString('pt-BR') + '</span></td>' : '')
+        + '<td><input type="number" min="0" data-o="' + esc(i.id) + '" data-f="manual" value="' + (ov.manual || '') + '" placeholder="—"></td></tr>';
+    });
+    const so = S.over['sale:' + x.rid] || {};
+    h += '</tbody></table></div>';
+    h += '<h2>Venda da poção</h2><div class="wrap"><table><thead><tr><th>Cidade</th><th>Modo</th><th>Pedido de venda<br>(c/ ajuste, líquido)</th><th>Venda imediata<br>(líquido)</th><th>Usado</th><th>Preço manual</th></tr></thead><tbody><tr>'
+      + '<td><select data-o="sale:' + esc(x.rid) + '" data-f="city">' + opt('', 'Padrão', so.city || '') + opt('auto', 'Melhor cidade', so.city || '') + CITIES.map(ct => opt(ct, ct, so.city || '')).join('') + '</select></td>'
+      + '<td><select data-o="sale:' + esc(x.rid) + '" data-f="mode">' + opt('', 'Padrão', so.mode || '') + opt('order', 'Pedido de venda', so.mode || '') + opt('instant', 'Venda imediata', so.mode || '') + opt('auto', 'Automático', so.mode || '') + '</select></td>'
+      + '<td class="' + (su && su.mode === 'order' ? 'best' : '') + '">' + (sale.bo ? fmt(sale.bo.net) + ' <span class="muted">' + esc(sale.bo.city) + ' · anúncio ' + fmt(sale.bo.price) + ' · ' + fmtAge(sale.bo.age) + '</span>' : '—') + '</td>'
+      + '<td class="' + (su && su.mode === 'instant' ? 'best' : '') + '">' + (sale.bi ? fmt(sale.bi.net) + ' <span class="muted">' + esc(sale.bi.city) + ' · pedido ' + fmt(sale.bi.price) + ' · ' + fmtAge(sale.bi.age) + '</span>' : '—') + '</td>'
+      + '<td>' + (su ? fmt(su.net) + ' <span class="muted">por poção · ' + tag(su.mode) + '</span>' : '<span class="neg">sem preço</span>') + '</td>'
+      + '<td><input type="number" min="0" data-o="sale:' + esc(x.rid) + '" data-f="manual" value="' + (so.manual || '') + '" placeholder="—"></td></tr></tbody></table></div>';
+    box.innerHTML = h;
+  }
+  const st = (label, value, sub) => '<div class="stat"><span>' + esc(label) + '</span><b>' + esc(value) + '</b><span>' + sub + '</span></div>';
+
+  // ---------- eventos ----------
+  function buildSpec() {
+    $('specBox').innerHTML = SPEC.map(([b, n, pg]) => '<label>' + esc(n) + ' <span class="note">(+' + pg + ')</span><input type="number" min="0" max="100" data-spec="' + b + '" value="' + (S.spec[b] || 0) + '"></label>').join('');
+  }
+  function init() {
+    const cs = '<option value="auto">Mais barata / melhor</option>' + CITIES.map(c => '<option>' + c + '</option>').join('');
+    $('cidCompra').innerHTML = cs; $('cidVenda').innerHTML = cs;
+    const tiers = Array.from(new Set(Object.keys(S.recipes).map(tierOf))).sort((a, b) => a - b);
+    $('tier').innerHTML = tiers.map(t => '<option value="' + t + '">T' + t + '</option>').join('');
+    load(); buildSpec();
+    if (tiers.indexOf(+$('tier').value) < 0) $('tier').value = tiers[0];
+
+    document.querySelectorAll('input[id],select[id]').forEach(el => {
+      if (!(el.id in DEF)) return;
+      el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+        if (el.id === 'taxa') S.taxaAt = el.value === '' ? 0 : Date.now();
+        if (el.id === 'tier' || el.id === 'ench') { S.sel = null; save(); loadPrices(false); return; }
+        render();
+      });
+    });
+    $('specBox').addEventListener('input', e => { const b = e.target.dataset.spec; if (!b) return; S.spec[b] = Math.min(100, Math.max(0, parseInt(e.target.value, 10) || 0)); render(); });
+    $('over').addEventListener('click', e => { const tr = e.target.closest('tr[data-rid]'); if (!tr) return; S.sel = tr.dataset.rid; render(); });
+    $('detail').addEventListener('change', e => {
+      const k = e.target.dataset.o, f = e.target.dataset.f; if (!k) return;
+      const o = S.over[k] = S.over[k] || {};
+      if (f === 'ret') o.ret = e.target.checked;
+      else if (f === 'manual') { const v = parseFloat(e.target.value); if (v > 0) o.manual = v; else delete o.manual; }
+      else if (e.target.value === '') delete o[f]; else o[f] = e.target.value;
+      render();
+    });
+    $('refresh').addEventListener('click', () => loadPrices(true));
+    setInterval(() => renderTaxaInfo(readC()), 60000);
+    render(); loadPrices(false);
+  }
+
+  Promise.all([fetch('data/recipes.json').then(r => r.json()), fetch('data/items.json').then(r => r.json())]).then(([rec, items]) => {
+    S.recipes = rec; items.forEach(([id, pt]) => { S.names[id] = pt; });
+    init();
+  }).catch(() => setStatus('Não consegui carregar data/recipes.json ou data/items.json. Abra o site por um servidor (não clicando no arquivo).', true));
+
+  window.__albion = { S, readC, evalPotion, evalIng, evalSale, efficiency, recipeIds, render };   // usado nos testes
+})();
+</script>
+</body>
+</html>
