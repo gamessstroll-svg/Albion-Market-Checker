@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Craft de Poções – Albion Américas</title>
 <style>
-  :root { --bg:#f6f4ef; --card:#ffffff; --text:#25221c; --muted:#6f685c; --line:#e3ded2; --accent:#b5651d; --good:#d6efd0; --bad:#f8d7d3; --head:#efe9da; --input:#fffdf8; --neg:#b3261e; --pos:#1e7a34; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#17150f; --card:#201d15; --text:#ece6d6; --muted:#a39a85; --line:#3a3526; --accent:#e0a050; --good:#2f4a2a; --bad:#5a2a26; --head:#2a261a; --input:#17150f; --neg:#ff8a80; --pos:#8bd48f; } }
+  :root { --bg:#f6f4ef; --card:#ffffff; --text:#25221c; --muted:#6f685c; --line:#e3ded2; --accent:#b5651d; --warnbg:#fff3cd; --warnfg:#664d03; --warnline:#ffe69c; --good:#d6efd0; --bad:#f8d7d3; --head:#efe9da; --input:#fffdf8; --neg:#b3261e; --pos:#1e7a34; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17150f; --card:#201d15; --text:#ece6d6; --muted:#a39a85; --line:#3a3526; --accent:#e0a050; --warnbg:#4a3b12; --warnfg:#ffd97a; --warnline:#6b551c; --good:#2f4a2a; --bad:#5a2a26; --head:#2a261a; --input:#17150f; --neg:#ff8a80; --pos:#8bd48f; } }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
   header, main { max-width:1200px; margin:0 auto; padding:0 20px; }
@@ -62,6 +62,7 @@
   .pl small { color:var(--muted); font-size:11px; margin-left:6px; } .pl b { margin-left:auto; }
   .use { font-size:13px; padding-top:4px; border-top:1px dashed var(--line); } .use b { font-size:15px; }
   .card.sale { border-color:var(--accent); }
+  .alert { background:var(--warnbg); color:var(--warnfg); border:1px solid var(--warnline); border-radius:7px; padding:6px 9px; font-size:12.5px; line-height:1.4; }
   .combo { position:relative; }
   .sug { position:absolute; z-index:20; left:0; right:0; top:100%; margin-top:4px; background:var(--card); border:1px solid var(--line); border-radius:8px; max-height:360px; overflow:auto; box-shadow:0 8px 24px rgba(0,0,0,.25); }
   .sug div { padding:8px 12px; cursor:pointer; display:flex; justify-content:space-between; gap:12px; color:var(--text); font-weight:400; font-size:14px; }
@@ -176,6 +177,10 @@
   const cache = new Map();
 
   const baseOf = id => id.replace(/^T\d_/, '').replace(/@\d$/, '');
+  // restos de rastreamento: 1 T7 = 2 T5 = 4 T3 (só famílias vendidas em T3/T5/T7)
+  const CONV_W = { 3:1, 5:2, 7:4 };
+  const convFamily = id => { const m = id.match(/^T([357])_(ALCHEMY_RARE_[A-Z0-9_]+)$/); return m && !/DRAGONAREA/.test(m[2]) ? { tier:+m[1], fam:m[2] } : null; };
+  const convIds = id => { const f = convFamily(id); return f ? [3, 5, 7].map(t => 'T' + t + '_' + f.fam) : [id]; };
   const tierOf = id => +id.match(/^T(\d)/)[1];
   const enchOf = id => +(id.split('@')[1] || 0);
   const nameOf = id => (S.names[id] || id);
@@ -237,7 +242,7 @@
   // busca os preços da(s) poção(ões) e de todos os ingredientes delas
   async function loadPricesFor(rids, force) {
     if (!rids.length || !S.ready) { render(); return; }
-    const my = ++seq, ids = new Set(rids); rids.forEach(p => S.recipes[p].r.forEach(i => ids.add(i[0])));
+    const my = ++seq, ids = new Set(rids); rids.forEach(p => S.recipes[p].r.forEach(i => convIds(i[0]).forEach(x => ids.add(x))));
     setStatus('Buscando preços de ' + ids.size + ' itens…'); $('refresh').disabled = true; $('refreshTier').disabled = true;
     try {
       const recs = await fetchPrices(Array.from(ids), force);
@@ -254,8 +259,8 @@
   const pr = (item, city) => S.prices[item + '|' + city];
   const fresh = (d, c) => !c.ignoreStale || (d && ageH(d) <= c.stale);
 
-  function evalIng(item, c) {
-    const ov = S.over[item] || {}, man = +ov.manual || 0, cityPref = ov.city || c.cidCompra, modePref = ov.mode || 'auto';
+  function evalIng(item, c, ovKey, noMan) {
+    const ov = S.over[ovKey || item] || {}, man = noMan ? 0 : (+ov.manual || 0), cityPref = ov.city || c.cidCompra, modePref = ov.mode || 'auto';
     const cities = cityPref === 'auto' ? CITIES : [cityPref];
     let bi = null, bo = null;
     cities.forEach(ct => {
@@ -268,6 +273,27 @@
     else if (modePref === 'instant') use = bi; else if (modePref === 'order') use = bo;
     else use = bi && bo ? (bo.unit < bi.unit ? bo : bi) : (bi || bo);
     return { bi, bo, use, man };
+  }
+
+  // custo por unidade da receita, comparando comprar direto, fundir tiers menores ou quebrar tiers maiores
+  function evalIngConv(item, c) {
+    const f = convFamily(item), base = evalIng(item, c);
+    if (!f || base.man > 0) return base;                       // preço manual vale sempre
+    const opts = [3, 5, 7].map(t => {
+      const id = 'T' + t + '_' + f.fam, ev = t === f.tier ? base : evalIng(id, c, item, true);
+      return { tier:t, id, use:ev.use, eq: ev.use ? ev.use.unit * CONV_W[f.tier] / CONV_W[t] : null };
+    });
+    let best = opts.find(o => o.tier === f.tier && o.eq !== null) || null;
+    opts.forEach(o => { if (o.eq !== null && (!best || o.eq < best.eq - 1e-9)) best = o; });   // só troca se for estritamente mais barato
+    if (!best) return Object.assign({}, base, { opts, f });
+    const conv = best.tier !== f.tier;
+    return Object.assign({}, base, { opts, f, conv, use:Object.assign({}, best.use, { unit:best.eq, raw:best.use.unit, srcTier:best.tier, srcId:best.id, conv }) });
+  }
+  function routeText(i, u, f) {
+    const s = u.srcTier, t = f.tier, nm = nameOf(u.srcId), city = u.city === 'manual' ? '' : ' (' + u.city + ')';
+    if (s < t) return (i.qty * CONV_W[t] / CONV_W[s]) + '× T' + s + ' ' + nm + city + ' · fundir em ' + i.qty + '× T' + t;
+    const y = CONV_W[s] / CONV_W[t], buy = Math.ceil(i.qty / y), left = buy * y - i.qty;
+    return buy + '× T' + s + ' ' + nm + city + ' · quebrar em ' + y + '× T' + t + (left > 0 ? ' (sobram ' + left + ' para os próximos crafts)' : '');
   }
 
   function evalSale(rid, c) {
@@ -296,7 +322,7 @@
     const rrrN = pb0 / (1 + pb0), rrrF = (pb0 + c.pbFoco) / (1 + pb0 + c.pbFoco);
     const ings = r.r.map(([id, qty, ret0]) => {
       const ov = S.over[id] || {}, ret = ov.ret === undefined ? !!ret0 : !!ov.ret;
-      return { id, qty, ret, ev:evalIng(id, c) };
+      return { id, qty, ret, ev:evalIngConv(id, c) };
     });
     const missing = ings.filter(i => !i.ev.use);
     let grossF = 0, grossN = 0;
@@ -408,13 +434,16 @@
     x.ings.forEach(i => {
       const ov = S.over[i.id] || {}, e = i.ev, u = e.use, k = esc(i.id);
       const pl = (label, o, mode) => '<div class="pl' + (u && u.mode === mode ? ' best' : '') + (o && old(o.age) ? ' old' : '') + '"><span>' + label + '</span>' + (o ? '<small>' + esc(o.city) + ' · ' + fmtAge(o.age) + '</small><b>' + fmt(o.unit) + '</b>' : '<b>—</b>') + '</div>';
-      const buyNow = M ? M.buy.find(b => b.id === i.id) : null;
+      const buyNow = M ? M.buy.find(b => b.id === i.id) : null, per = u && u.conv ? CONV_W[e.f.tier] / CONV_W[u.srcTier] : 1;
+      const tierRows = () => e.opts.map(o => '<div class="pl' + (u && o.tier === u.srcTier ? ' best' : '') + (o.use && old(o.use.age) ? ' old' : '') + '"><span>T' + o.tier + (o.tier === e.f.tier ? ' <span class="muted">(da receita)</span>' : '') + '</span>'
+        + (o.use ? '<small>' + esc(o.use.city) + ' · ' + tagOf(o.use.mode) + ' · ' + fmtAge(o.use.age) + (o.tier !== e.f.tier ? ' · = ' + fmt(o.eq) + ' por T' + e.f.tier : '') + '</small><b>' + fmt(o.use.unit) + '</b>' : '<b>—</b>') + '</div>').join('');
+      const route = u && u.conv ? '<div class="alert">⚠ Melhor preço: ' + esc(routeText(i, u, e.f)) + ' · Checar taxa de uso da bancada</div>' : '';
       h += '<div class="card"><div class="ch"><span>' + icoH(i.id, 'lg') + '<b>' + esc(nameOf(i.id)) + '</b> <span class="badge">T' + tierOf(i.id) + '</span></span><span class="qty">× ' + i.qty + '</span></div>'
         + '<div class="sel2"><label>Comprar em<select data-o="' + k + '" data-f="city">' + opt('auto', 'Mais barata', ov.city || 'auto') + CITIES.map(ct => opt(ct, ct, ov.city || 'auto')).join('') + '</select></label>'
         + '<label>Modo<select data-o="' + k + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></label></div>'
-        + pl('Compra na hora', e.bi, 'instant') + pl('Pedido de compra <span class="muted">(+ajuste e taxa)</span>', e.bo, 'order')
+        + (e.opts ? tierRows() : pl('Compra na hora', e.bi, 'instant') + pl('Pedido de compra <span class="muted">(+ajuste e taxa)</span>', e.bo, 'order')) + route
         + '<div class="use">' + (u ? 'Usado: <b>' + fmt(u.unit) + '</b> <span class="muted">' + (u.city === 'manual' ? 'preço manual' : esc(u.city) + ' · ' + tagOf(u.mode)) + '</span><br>Custo no craft: <b>' + fmt(u.unit * i.qty * (i.ret ? 1 - rr : 1)) + '</b> <span class="muted">(' + (foco ? 'c/ foco' : 's/ foco') + ')</span>' : '<span class="neg">Sem preço nessa seleção — tente "Mais barata" ou digite um preço manual.</span>')
-        + (buyNow ? '<br>Comprar para a meta: <b>' + Math.ceil(buyNow.units).toLocaleString('pt-BR') + '</b> <span class="muted">de ' + buyNow.need.toLocaleString('pt-BR') + ' (já com retorno)</span>' : '') + '</div>'
+        + (buyNow ? '<br>Comprar para a meta: <b>' + Math.ceil(buyNow.units * per).toLocaleString('pt-BR') + (u && u.conv ? '× T' + u.srcTier : '') + '</b> <span class="muted">' + (u && u.conv ? '(com a conversão)' : 'de ' + buyNow.need.toLocaleString('pt-BR') + ' (já com retorno)') + '</span>' : '') + '</div>'
         + '<div class="sel2"><label class="ck"><input type="checkbox" data-o="' + k + '" data-f="ret"' + (i.ret ? ' checked' : '') + '> Retorna no craft</label>'
         + '<label>Preço manual<input type="number" min="0" data-o="' + k + '" data-f="manual" value="' + (ov.manual || '') + '" placeholder="—"></label></div></div>';
     });
@@ -518,7 +547,7 @@
   Promise.all([getData('data/recipes.json'), getData('data/items.json')]).then(([rec, items]) => initData(rec, items)).catch(e =>
     setStatus('Não consegui carregar ' + (e.message || 'os arquivos de dados') + '. Confira se a pasta data do repositório tem recipes.json e items.json.', true));
 
-  window.__albion = { S, readC, evalPotion, evalIng, evalSale, efficiency, recipeIds, render, choose };   // usado nos testes
+  window.__albion = { S, readC, evalPotion, evalIng, evalIngConv, routeText, convIds, evalSale, efficiency, recipeIds, render, choose };   // usado nos testes
 })();
 </script>
 </body>
