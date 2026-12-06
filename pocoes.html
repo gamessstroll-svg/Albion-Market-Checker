@@ -47,6 +47,11 @@
   footer { max-width:1200px; margin:0 auto; padding:0 20px 30px; color:var(--muted); font-size:12px; }
 
   .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; margin-top:8px; }
+  .ico { width:28px; height:28px; flex:none; object-fit:contain; vertical-align:middle; margin-right:8px; }
+  .ico.lg { width:36px; height:36px; }
+  .sug div .l { display:flex; align-items:center; min-width:0; }
+  .card .ch > span:first-child { display:flex; align-items:center; gap:2px; }
+  h2 .ico { margin-bottom:2px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px; display:flex; flex-direction:column; gap:8px; }
   .card .ch { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
   .card .ch b { font-size:15px; } .card .qty { font-weight:700; color:var(--accent); }
@@ -159,6 +164,10 @@
     pbBase:18, pbCidade:15, pbFoco:59, taxPrem:4, taxNorm:8, orderFee:2.5, ajCompra:1, ajVenda:0, stale:24, ignoreStale:false, tier:'3', ench:'0' };
 
   const $ = id => document.getElementById(id);
+  // ícone oficial do item (já vem com moldura de tier e encantamento: T4_BAG@2 etc.)
+  const ICON_URL = 'https://render.albiononline.com/v1/item/';
+  const icoH = (id, cls) => '<img class="ico' + (cls ? ' ' + cls : '') + '" src="' + ICON_URL + id + '.png?size=64" loading="lazy" alt="" width="' + (cls === 'lg' ? 36 : 28) + '" height="' + (cls === 'lg' ? 36 : 28) + '" onerror="this.style.visibility=\'hidden\'">';
+  function icoEl(id) { const i = document.createElement('img'); i.className = 'ico'; i.src = ICON_URL + id + '.png?size=64'; i.loading = 'lazy'; i.alt = ''; i.width = i.height = 28; i.onerror = () => { i.style.visibility = 'hidden'; }; return i; }
   const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const fmt = n => Math.round(n).toLocaleString('pt-BR');
@@ -354,7 +363,7 @@
       } else if (mode === 'foco') {
         cells = td(fmt(x.focusCraft)) + td(x.crafts) + td(money(x.ok ? x.costF : null)) + td(money(x.revenue)) + td(money(x.profF), cls(x.profF)) + td(money(x.profN), cls(x.profN)) + td(money(x.profDia), hl || cls(x.profDia));
       } else cells = td(money(x.ok ? x.costN : null)) + td(money(x.revenue)) + td(money(x.profN), hl || cls(x.profN)) + td(money(x.ok ? x.profN / x.r.n : null), cls(x.profN));
-      h += '<tr class="click' + (x.rid === S.sel ? ' sel' : '') + '" data-rid="' + esc(x.rid) + '"><td>' + esc(nameOf(x.rid)) + ' <span class="muted">×' + x.r.n + '</span></td>' + cells
+      h += '<tr class="click' + (x.rid === S.sel ? ' sel' : '') + '" data-rid="' + esc(x.rid) + '"><td>' + icoH(x.rid) + esc(nameOf(x.rid)) + ' <span class="muted">×' + x.r.n + '</span></td>' + cells
         + td(s ? esc(s.city === 'manual' ? 'manual' : s.city) + ' <span class="muted">' + tagOf(s.mode) + '</span>' : '—') + td(esc(x.status), x.status === 'OK' ? '' : 'neg') + '</tr>';
     });
     $('over').innerHTML = ids.length ? h + '</tbody>' : '<tbody><tr><td>Nenhuma poção nesse tier/encantamento.</td></tr></tbody>';
@@ -376,7 +385,7 @@
     const box = $('detail');
     if (!x) { box.innerHTML = '<div class="box note" style="margin-top:14px">Escolha uma poção na caixa acima para ver os ingredientes, escolher onde comprar cada um e onde vender.</div>'; return; }
     const sale = x.sale, su = sale.use, foco = c.usarFoco, M = x.M, rr = foco ? x.rrrF : x.rrrN, old = a => a !== null && a !== undefined && a > c.stale;
-    let h = '<h2>' + esc(nameOf(x.rid)) + ' <span class="badge">T' + tierOf(x.rid) + '.' + enchOf(x.rid) + '</span><span class="badge">' + x.r.n + ' poções por craft</span></h2>';
+    let h = '<h2>' + icoH(x.rid, 'lg') + esc(nameOf(x.rid)) + ' <span class="badge">T' + tierOf(x.rid) + '.' + enchOf(x.rid) + '</span><span class="badge">' + x.r.n + ' poções por craft</span></h2>';
     let cards = '';
     if (foco) cards += st('Foco por craft', fmt(x.focusCraft), 'base ' + fmt(x.r.fc) + ' · eficiência ' + (Math.round(x.eff * 10) / 10).toLocaleString('pt-BR'))
       + st('Crafts com o foco disponível', x.crafts, x.crafts * x.r.n + ' poções');
@@ -400,7 +409,7 @@
       const ov = S.over[i.id] || {}, e = i.ev, u = e.use, k = esc(i.id);
       const pl = (label, o, mode) => '<div class="pl' + (u && u.mode === mode ? ' best' : '') + (o && old(o.age) ? ' old' : '') + '"><span>' + label + '</span>' + (o ? '<small>' + esc(o.city) + ' · ' + fmtAge(o.age) + '</small><b>' + fmt(o.unit) + '</b>' : '<b>—</b>') + '</div>';
       const buyNow = M ? M.buy.find(b => b.id === i.id) : null;
-      h += '<div class="card"><div class="ch"><span><b>' + esc(nameOf(i.id)) + '</b> <span class="badge">T' + tierOf(i.id) + '</span></span><span class="qty">× ' + i.qty + '</span></div>'
+      h += '<div class="card"><div class="ch"><span>' + icoH(i.id, 'lg') + '<b>' + esc(nameOf(i.id)) + '</b> <span class="badge">T' + tierOf(i.id) + '</span></span><span class="qty">× ' + i.qty + '</span></div>'
         + '<div class="sel2"><label>Comprar em<select data-o="' + k + '" data-f="city">' + opt('auto', 'Mais barata', ov.city || 'auto') + CITIES.map(ct => opt(ct, ct, ov.city || 'auto')).join('') + '</select></label>'
         + '<label>Modo<select data-o="' + k + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></label></div>'
         + pl('Compra na hora', e.bi, 'instant') + pl('Pedido de compra <span class="muted">(+ajuste e taxa)</span>', e.bo, 'order')
@@ -413,7 +422,7 @@
 
     // caixa da poção: onde e como vender
     const so = S.over['sale:' + x.rid] || {}, ks = 'sale:' + esc(x.rid);
-    h += '<h2>Venda da poção <span class="note">(escolha onde vender)</span></h2><div class="cards"><div class="card sale"><div class="ch"><span><b>' + esc(nameOf(x.rid)) + '</b></span><span class="qty">' + x.r.n + ' por craft</span></div>'
+    h += '<h2>Venda da poção <span class="note">(escolha onde vender)</span></h2><div class="cards"><div class="card sale"><div class="ch"><span>' + icoH(x.rid, 'lg') + '<b>' + esc(nameOf(x.rid)) + '</b></span><span class="qty">' + x.r.n + ' por craft</span></div>'
       + '<div class="sel2"><label>Vender em<select data-o="' + ks + '" data-f="city">' + opt('auto', 'Melhor cidade', so.city || 'auto') + CITIES.map(ct => opt(ct, ct, so.city || 'auto')).join('') + '</select></label>'
       + '<label>Modo<select data-o="' + ks + '" data-f="mode">' + opt('order', 'Pedido de venda', so.mode || 'order') + opt('instant', 'Venda imediata', so.mode || 'order') + opt('auto', 'Automático (maior receita)', so.mode || 'order') + '</select></label></div>'
       + '<div class="pl' + (su && su.mode === 'order' ? ' best' : '') + (sale.bo && old(sale.bo.age) ? ' old' : '') + '"><span>Pedido de venda <span class="muted">(líquido)</span></span>' + (sale.bo ? '<small>' + esc(sale.bo.city) + ' · anúncio ' + fmt(sale.bo.price) + ' · ' + fmtAge(sale.bo.age) + '</small><b>' + fmt(sale.bo.net) + '</b>' : '<b>—</b>') + '</div>'
@@ -435,7 +444,7 @@
     sugItems = all.slice(0, 12); sugAct = sugItems.length ? 0 : -1; sug.innerHTML = '';
     if (!all.length) { const d = document.createElement('div'); d.className = 'info'; d.textContent = 'Nenhuma poção encontrada.'; sug.appendChild(d); sug.hidden = false; return; }
     sugItems.forEach((p, i) => {
-      const d = document.createElement('div'); d.className = 'opt'; d.textContent = p.pt;
+      const d = document.createElement('div'); d.className = 'opt'; const l = document.createElement('span'); l.className = 'l'; l.appendChild(icoEl(p.id)); l.appendChild(document.createTextNode(p.pt)); d.appendChild(l);
       const sm = document.createElement('small'); sm.textContent = 'T' + p.tier + '.' + p.ench + ' · ' + S.recipes[p.id].n + ' poções'; d.appendChild(sm);
       d.addEventListener('mousedown', e => { e.preventDefault(); choose(p.id); });
       d.addEventListener('mousemove', () => { sugAct = i; markAct(); });
