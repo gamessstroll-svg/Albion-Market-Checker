@@ -177,10 +177,10 @@
   const cache = new Map();
 
   const baseOf = id => id.replace(/^T\d_/, '').replace(/@\d$/, '');
-  // restos de rastreamento: 1 T7 = 2 T5 = 4 T3 (só famílias vendidas em T3/T5/T7)
+  // restos de rastreamento: só dá para QUEBRAR um tier maior em menores (1 T7 = 2 T5 = 4 T3); não existe fusão de menores em maiores
   const CONV_W = { 3:1, 5:2, 7:4 };
   const convFamily = id => { const m = id.match(/^T([357])_(ALCHEMY_RARE_[A-Z0-9_]+)$/); return m && !/DRAGONAREA/.test(m[2]) ? { tier:+m[1], fam:m[2] } : null; };
-  const convIds = id => { const f = convFamily(id); return f ? [3, 5, 7].map(t => 'T' + t + '_' + f.fam) : [id]; };
+  const convIds = id => { const f = convFamily(id); return f ? [3, 5, 7].filter(t => t >= f.tier).map(t => 'T' + t + '_' + f.fam) : [id]; };
   const tierOf = id => +id.match(/^T(\d)/)[1];
   const enchOf = id => +(id.split('@')[1] || 0);
   const nameOf = id => (S.names[id] || id);
@@ -275,11 +275,11 @@
     return { bi, bo, use, man };
   }
 
-  // custo por unidade da receita, comparando comprar direto, fundir tiers menores ou quebrar tiers maiores
+  // custo por unidade da receita: compra direta ou quebra de um tier MAIOR (nunca fusão de menores)
   function evalIngConv(item, c) {
     const f = convFamily(item), base = evalIng(item, c);
-    if (!f || base.man > 0) return base;                       // preço manual vale sempre
-    const opts = [3, 5, 7].map(t => {
+    if (!f || base.man > 0 || f.tier === 7) return base;       // preço manual vale sempre; T7 não tem tier maior
+    const opts = [3, 5, 7].filter(t => t >= f.tier).map(t => {
       const id = 'T' + t + '_' + f.fam, ev = t === f.tier ? base : evalIng(id, c, item, true);
       return { tier:t, id, use:ev.use, eq: ev.use ? ev.use.unit * CONV_W[f.tier] / CONV_W[t] : null };
     });
@@ -291,7 +291,6 @@
   }
   function routeText(i, u, f) {
     const s = u.srcTier, t = f.tier, nm = nameOf(u.srcId), city = u.city === 'manual' ? '' : ' (' + u.city + ')';
-    if (s < t) return (i.qty * CONV_W[t] / CONV_W[s]) + '× T' + s + ' ' + nm + city + ' · fundir em ' + i.qty + '× T' + t;
     const y = CONV_W[s] / CONV_W[t], buy = Math.ceil(i.qty / y), left = buy * y - i.qty;
     return buy + '× T' + s + ' ' + nm + city + ' · quebrar em ' + y + '× T' + t + (left > 0 ? ' (sobram ' + left + ' para os próximos crafts)' : '');
   }
