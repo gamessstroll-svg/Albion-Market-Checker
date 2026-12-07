@@ -114,6 +114,7 @@
         <label>Taxa de ordem (%) <input type="number" id="orderFee" step="0.1"></label>
         <label>Pedido de compra: + prata acima do maior pedido <input type="number" id="ajCompra" step="1"></label>
         <label>Pedido de venda: − prata abaixo do menor anúncio <input type="number" id="ajVenda" step="1"></label>
+        <label>Margem extra no estoque a comprar (%) <input type="number" id="margem" min="0" step="1"><span class="note">o retorno é sorteado: a margem evita faltar recurso</span></label>
         <label>Preço velho a partir de (horas) <input type="number" id="stale" min="1"></label>
         <label class="ck"><input type="checkbox" id="ignoreStale"> Ignorar preços velhos no cálculo</label>
       </div>
@@ -162,7 +163,7 @@
     ['POTION_LIFEWARD','Salva-Vidas',11.25],['POTION_TORNADO','Tornado Engarrafado',11.25],['POTION_GATHER','Coleta',11.25],['POTION_LAVA','Infernal',11.25],
     ['POTION_BERSERK','Fúria',11.25],['POTION_ACID','Ácida',11.25],['POTION_CLEANSE2','Purificadora',11.25],['POTION_MOB_RESET','Calmante',11.25]];
   const DEF = { premium:true, bBase:true, bCidade:true, bEvento:false, evVal:'10', taxa:'', focoDia:10000, usarFoco:true, meta:'', mastery:0,
-    pbBase:18, pbCidade:15, pbFoco:59, taxPrem:4, taxNorm:8, orderFee:2.5, ajCompra:1, ajVenda:0, stale:24, ignoreStale:false, tier:'3', ench:'0' };
+    pbBase:18, pbCidade:15, pbFoco:59, taxPrem:4, taxNorm:8, orderFee:2.5, ajCompra:1, ajVenda:0, margem:10, stale:24, ignoreStale:false, tier:'3', ench:'0' };
 
   const $ = id => document.getElementById(id);
   // ícone oficial do item (já vem com moldura de tier e encantamento: T4_BAG@2 etc.)
@@ -195,7 +196,7 @@
       taxa:n('taxa'), taxaSet:$('taxa').value !== '', focoDia:Math.min(30000, n('focoDia')), usarFoco:$('usarFoco').checked, meta:Math.max(0, Math.floor(n('meta'))),
       cidCompra:'auto', cidVenda:'auto', modoVenda:'order',   // a cidade e o modo são escolhidos em cada caixa (ingrediente / poção)
       mastery:Math.min(100, Math.max(0, n('mastery'))), pbBase:n('pbBase') / 100, pbCidade:n('pbCidade') / 100, pbFoco:n('pbFoco') / 100,
-      taxPrem:n('taxPrem') / 100, taxNorm:n('taxNorm') / 100, orderFee:n('orderFee') / 100, ajCompra:n('ajCompra'), ajVenda:n('ajVenda'),
+      taxPrem:n('taxPrem') / 100, taxNorm:n('taxNorm') / 100, orderFee:n('orderFee') / 100, ajCompra:n('ajCompra'), ajVenda:n('ajVenda'), margem:n('margem') / 100,
       stale:n('stale') || 24, ignoreStale:$('ignoreStale').checked, tier:$('tier').value, ench:+$('ench').value };
   }
   function save() {
@@ -316,6 +317,16 @@
     return e + (+S.spec[base] || 0) * SPEC_PE;
   }
 
+  // Estoque a comprar: o jogo só deixa craftar com os recursos COMPLETOS, e o retorno chega depois de cada craft.
+  // Antes do craft j é preciso ter q; então: mínimo = q + (consumo líquido dos crafts anteriores ao último).
+  // O último craft é o de menor retorno (sem foco), pois o retorno dele não ajuda ninguém.
+  function stockFor(q, ret, cW, cN, rF, rN, m) {
+    const n = cW + cN, max = q * n;
+    if (!ret || n <= 1) return { min:max, rec:max, max };      // sem retorno, ou 1 craft só: estoque inteiro
+    const net = cN > 0 ? cW * (1 - rF) + (cN - 1) * (1 - rN) : (cW - 1) * (1 - rF);
+    return { min:q * (1 + net), rec:Math.min(max, q * (1 + net * (1 + m))), max };
+  }
+
   function evalPotion(rid, c) {
     const r = S.recipes[rid], pb0 = (c.bBase ? c.pbBase : 0) + (c.bCidade ? c.pbCidade : 0) + (c.bEvento ? c.evVal : 0);
     const rrrN = pb0 / (1 + pb0), rrrF = (pb0 + c.pbFoco) / (1 + pb0 + c.pbFoco);
@@ -341,7 +352,7 @@
       const nCr = Math.ceil(c.meta / r.n), cW = c.usarFoco ? Math.min(nCr, crafts) : 0, cN = nCr - cW;
       M = { nCr, cW, cN, potions:nCr * r.n, potW:cW * r.n, potN:cN * r.n, focusUsed:cW * focusCraft, focusLeft:c.focoDia - cW * focusCraft,
         cost: ok ? cW * costF + cN * costN : null, rev: ok ? nCr * revenue : null, profit: ok ? cW * profF + cN * profN : null,
-        buy: ings.map(i => ({ id:i.id, need:i.qty * nCr, units:i.qty * (i.ret ? cW * (1 - rrrF) + cN * (1 - rrrN) : nCr) })) };
+        buy: ings.map(i => Object.assign({ id:i.id }, stockFor(i.qty, i.ret, cW, cN, rrrF, rrrN, c.margem))) };
     }
     let status = 'OK';
     if (missing.length) status = 'Sem preço: ' + nameOf(missing[0].id) + (missing.length > 1 ? ' +' + (missing.length - 1) : '');
@@ -442,7 +453,7 @@
         + '<label>Modo<select data-o="' + k + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></label></div>'
         + (e.opts ? tierRows() : pl('Compra na hora', e.bi, 'instant') + pl('Pedido de compra <span class="muted">(+ajuste e taxa)</span>', e.bo, 'order')) + route
         + '<div class="use">' + (u ? 'Usado: <b>' + fmt(u.unit) + '</b> <span class="muted">' + (u.city === 'manual' ? 'preço manual' : esc(u.city) + ' · ' + tagOf(u.mode)) + '</span><br>Custo no craft: <b>' + fmt(u.unit * i.qty * (i.ret ? 1 - rr : 1)) + '</b> <span class="muted">(' + (foco ? 'c/ foco' : 's/ foco') + ')</span>' : '<span class="neg">Sem preço nessa seleção — tente "Mais barata" ou digite um preço manual.</span>')
-        + (buyNow ? '<br>Comprar para a meta: <b>' + Math.ceil(buyNow.units * per).toLocaleString('pt-BR') + (u && u.conv ? '× T' + u.srcTier : '') + '</b> <span class="muted">' + (u && u.conv ? '(com a conversão)' : 'de ' + buyNow.need.toLocaleString('pt-BR') + ' (já com retorno)') + '</span>' : '') + '</div>'
+        + (buyNow ? '<br>Comprar para a meta: <b>' + Math.ceil(buyNow.rec * per).toLocaleString('pt-BR') + (u && u.conv ? '× T' + u.srcTier : '') + '</b> <span class="muted">' + (buyNow.rec === buyNow.max ? '(estoque inteiro' : '(mín. ' + Math.ceil(buyNow.min * per).toLocaleString('pt-BR') + ' · sem retorno ' + Math.ceil(buyNow.max * per).toLocaleString('pt-BR')) + (u && u.conv ? ' · com a conversão' : '') + ')</span>' : '') + '</div>'
         + '<div class="sel2"><label class="ck"><input type="checkbox" data-o="' + k + '" data-f="ret"' + (i.ret ? ' checked' : '') + '> Retorna no craft</label>'
         + '<label>Preço manual<input type="number" min="0" data-o="' + k + '" data-f="manual" value="' + (ov.manual || '') + '" placeholder="—"></label></div></div>';
     });
@@ -546,7 +557,7 @@
   Promise.all([getData('data/recipes.json'), getData('data/items.json')]).then(([rec, items]) => initData(rec, items)).catch(e =>
     setStatus('Não consegui carregar ' + (e.message || 'os arquivos de dados') + '. Confira se a pasta data do repositório tem recipes.json e items.json.', true));
 
-  window.__albion = { S, readC, evalPotion, evalIng, evalIngConv, routeText, convIds, evalSale, efficiency, recipeIds, render, choose };   // usado nos testes
+  window.__albion = { S, readC, stockFor, evalPotion, evalIng, evalIngConv, routeText, convIds, evalSale, efficiency, recipeIds, render, choose };   // usado nos testes
 })();
 </script>
 </body>
