@@ -62,6 +62,7 @@
   .pl small { color:var(--muted); font-size:11px; margin-left:6px; } .pl b { margin-left:auto; }
   .use { font-size:13px; padding-top:4px; border-top:1px dashed var(--line); } .use b { font-size:15px; }
   .card.sale { border-color:var(--accent); }
+  label.tog { padding:4px 8px; border:1px dashed var(--line); border-radius:7px; } label.tog:has(input:checked) { background:var(--bad); border-color:transparent; }
   .sum { width:100%; border-collapse:collapse; margin-top:2px; } .sum th, .sum td { padding:4px 7px; font-size:12.5px; border-bottom:1px solid var(--line); } .sum th { background:var(--head); } .sum td:first-child { text-align:left; white-space:nowrap; }
   .alert { background:var(--warnbg); color:var(--warnfg); border:1px solid var(--warnline); border-radius:7px; padding:6px 9px; font-size:12.5px; line-height:1.4; }
   .combo { position:relative; }
@@ -83,6 +84,7 @@
   <section class="box">
     <div class="grid">
       <label class="ck"><input type="checkbox" id="premium"> Tenho Premium (taxa de venda menor)</label>
+      <label class="ck"><input type="checkbox" id="ignCaerleon"> Ignorar Caerleon em tudo <span class="note">(zona vermelha, PvP)</span></label>
       <label class="ck"><input type="checkbox" id="bBase"> Bônus base <span class="note">(+18%, desmarque em ilha)</span></label>
       <label class="ck"><input type="checkbox" id="bCidade"> Bônus da cidade <span class="note">(+15% em Brecilien)</span></label>
       <label class="ck"><input type="checkbox" id="bCaerleon"> Bônus de Caerleon p/ álcool <span class="note">(+15%; álcool conta como comida)</span></label>
@@ -164,7 +166,7 @@
     ['POTION_STONESKIN','Resistência',22.5],['POTION_REVIVE','Crescimento',22.5],['POTION_ENERGY','Energia',22.5],['POTION_HEAL','Cura',22.5],
     ['POTION_LIFEWARD','Salva-Vidas',11.25],['POTION_TORNADO','Tornado Engarrafado',11.25],['POTION_GATHER','Coleta',11.25],['POTION_LAVA','Infernal',11.25],
     ['POTION_BERSERK','Fúria',11.25],['POTION_ACID','Ácida',11.25],['POTION_CLEANSE2','Purificadora',11.25],['POTION_MOB_RESET','Calmante',11.25]];
-  const DEF = { premium:true, bBase:true, bCidade:true, bCaerleon:false, bEvento:false, evVal:'10', taxa:'', focoDia:10000, usarFoco:true, meta:'', mastery:0,
+  const DEF = { premium:true, ignCaerleon:false, bBase:true, bCidade:true, bCaerleon:false, bEvento:false, evVal:'10', taxa:'', focoDia:10000, usarFoco:true, meta:'', mastery:0,
     pbBase:18, pbCidade:15, pbFoco:59, taxPrem:4, taxNorm:8, orderFee:2.5, ajCompra:1, ajVenda:0, margem:10, stale:24, ignoreStale:false, tier:'3', ench:'0' };
 
   const $ = id => document.getElementById(id);
@@ -180,6 +182,11 @@
   const cache = new Map();
 
   const baseOf = id => id.replace(/^T\d_/, '').replace(/@\d$/, '');
+  // Caerleon fica em zona vermelha (PvP com perda total). Pode ser ignorada por card ou no painel.
+  // Para equipamentos (futuro) o mesmo ajuste também tira o Black Market, que fica em Caerleon.
+  const RED_ZONE = ['Caerleon', 'Black Market'];
+  const noRed = (ov, c) => !!(c.ignCaerleon || (ov && ov.noCaerleon));
+  const usableCities = (pref, ov, c) => { const ign = noRed(ov, c), base = ign ? CITIES.filter(x => RED_ZONE.indexOf(x) < 0) : CITIES; return pref === 'auto' || (ign && RED_ZONE.indexOf(pref) >= 0) ? base : [pref]; };
   // restos de rastreamento: só dá para QUEBRAR um tier maior em menores (1 T7 = 2 T5 = 4 T3); não existe fusão de menores em maiores
   const CONV_W = { 3:1, 5:2, 7:4 };
   const convFamily = id => { const m = id.match(/^T([357])_(ALCHEMY_RARE_[A-Z0-9_]+)$/); return m && !/DRAGONAREA/.test(m[2]) ? { tier:+m[1], fam:m[2] } : null; };
@@ -196,7 +203,7 @@
   // ---------- estado / persistência ----------
   function readC() {
     const n = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
-    return { premium:$('premium').checked, bBase:$('bBase').checked, bCidade:$('bCidade').checked, bCaerleon:$('bCaerleon').checked, bEvento:$('bEvento').checked, evVal:n('evVal') / 100,
+    return { premium:$('premium').checked, ignCaerleon:$('ignCaerleon').checked, bBase:$('bBase').checked, bCidade:$('bCidade').checked, bCaerleon:$('bCaerleon').checked, bEvento:$('bEvento').checked, evVal:n('evVal') / 100,
       taxa:n('taxa'), taxaSet:$('taxa').value !== '', focoDia:Math.min(30000, n('focoDia')), usarFoco:$('usarFoco').checked, meta:Math.max(0, Math.floor(n('meta'))),
       cidCompra:'auto', cidVenda:'auto', modoVenda:'order',   // a cidade e o modo são escolhidos em cada caixa (ingrediente / poção)
       mastery:Math.min(100, Math.max(0, n('mastery'))), pbBase:n('pbBase') / 100, pbCidade:n('pbCidade') / 100, pbFoco:n('pbFoco') / 100,
@@ -266,7 +273,7 @@
 
   function evalIng(item, c, ovKey, noMan) {
     const ov = S.over[ovKey || item] || {}, man = noMan ? 0 : (+ov.manual || 0), cityPref = ov.city || c.cidCompra, modePref = ov.mode || 'auto';
-    const cities = cityPref === 'auto' ? CITIES : [cityPref];
+    const cities = usableCities(cityPref, ov, c);
     let bi = null, bo = null;
     cities.forEach(ct => {
       const p = pr(item, ct); if (!p) return;
@@ -302,7 +309,7 @@
 
   function evalSale(rid, c) {
     const ov = S.over['sale:' + rid] || {}, man = +ov.manual || 0, cityPref = ov.city || c.cidVenda, modePref = ov.mode || c.modoVenda;
-    const cities = cityPref === 'auto' ? CITIES : [cityPref], st = c.premium ? c.taxPrem : c.taxNorm;
+    const cities = usableCities(cityPref, ov, c), st = c.premium ? c.taxPrem : c.taxNorm;
     let bo = null, bi = null;
     cities.forEach(ct => {
       const p = pr(rid, ct); if (!p) return;
@@ -367,7 +374,9 @@
 
 
   // ---------- tela ----------
-  const opt = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(sel) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>';
+  const opt = (v, t, sel, dis) => '<option value="' + esc(v) + '"' + (String(sel) === String(v) ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + esc(t) + '</option>';
+  const cityOpts = (ov, c, autoLabel) => { const ign = noRed(ov, c), cur = ign && RED_ZONE.indexOf(ov.city) >= 0 ? 'auto' : (ov.city || 'auto'); return opt('auto', autoLabel, cur) + CITIES.map(ct => opt(ct, ct, cur, ign && RED_ZONE.indexOf(ct) >= 0)).join(''); };
+  const redToggle = (k, ov, c) => '<label class="ck tog"><input type="checkbox" data-o="' + k + '" data-f="noCaerleon"' + (noRed(ov, c) ? ' checked' : '') + (c.ignCaerleon ? ' disabled' : '') + '> Ignorar Caerleon <span class="note">' + (c.ignCaerleon ? '(ligado no painel)' : '(zona vermelha)') + '</span></label>';
   const cls = v => v === null ? '' : v < 0 ? 'neg' : 'pos';
   const money = v => v === null || v === undefined ? '—' : fmt(v);
   const tagOf = m => m === 'order' ? 'pedido' : m === 'instant' ? 'na hora' : m === 'manual' ? 'manual' : '';
@@ -453,8 +462,8 @@
         + (o.use ? '<small>' + esc(o.use.city) + ' · ' + tagOf(o.use.mode) + ' · ' + fmtAge(o.use.age) + (o.tier !== e.f.tier ? ' · = ' + fmt(o.eq) + ' por T' + e.f.tier : '') + '</small><b>' + fmt(o.use.unit) + '</b>' : '<b>—</b>') + '</div>').join('');
       const route = u && u.conv ? '<div class="alert">⚠ Melhor preço: ' + esc(routeText(i, u, e.f)) + ' · Checar taxa de uso da bancada</div>' : '';
       h += '<div class="card"><div class="ch"><span>' + icoH(i.id, 'lg') + '<b>' + esc(nameOf(i.id)) + '</b> <span class="badge">T' + tierOf(i.id) + '</span></span><span class="qty">× ' + i.qty + '</span></div>'
-        + '<div class="sel2"><label>Comprar em<select data-o="' + k + '" data-f="city">' + opt('auto', 'Mais barata', ov.city || 'auto') + CITIES.map(ct => opt(ct, ct, ov.city || 'auto')).join('') + '</select></label>'
-        + '<label>Modo<select data-o="' + k + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></label></div>'
+        + '<div class="sel2"><label>Comprar em<select data-o="' + k + '" data-f="city">' + cityOpts(ov, c, 'Mais barata') + '</select></label>'
+        + '<label>Modo<select data-o="' + k + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></label></div>' + redToggle(k, ov, c)
         + (e.opts ? tierRows() : pl('Compra na hora', e.bi, 'instant') + pl('Pedido de compra <span class="muted">(+ajuste e taxa)</span>', e.bo, 'order')) + route
         + '<div class="use">' + (u ? 'Usado: <b>' + fmt(u.unit) + '</b> <span class="muted">' + (u.city === 'manual' ? 'preço manual' : esc(u.city) + ' · ' + tagOf(u.mode)) + '</span><br>Custo no craft: <b>' + fmt(u.unit * i.qty * (i.ret ? 1 - rr : 1)) + '</b> <span class="muted">(' + (foco ? 'c/ foco' : 's/ foco') + ')</span>' : '<span class="neg">Sem preço nessa seleção — tente "Mais barata" ou digite um preço manual.</span>')
         + (buyNow ? '<br>Comprar para a meta: <b>' + Math.ceil(buyNow.rec * per).toLocaleString('pt-BR') + (u && u.conv ? '× T' + u.srcTier : '') + '</b> <span class="muted">' + (buyNow.rec === buyNow.max ? '(estoque inteiro' : '(mín. ' + Math.ceil(buyNow.min * per).toLocaleString('pt-BR') + ' · sem retorno ' + Math.ceil(buyNow.max * per).toLocaleString('pt-BR')) + (u && u.conv ? ' · com a conversão' : '') + ')</span>' : '') + '</div>'
@@ -470,8 +479,8 @@
       + (foco ? sumRow('1 craft (c/ foco)', x.ok ? x.costF : null, x.revenue, x.profF) : '') + sumRow('1 craft' + (foco ? ' (s/ foco)' : ''), x.ok ? x.costN : null, x.revenue, x.profN)
       + (M ? sumRow('Meta: ' + M.nCr + ' crafts', M.cost, M.rev, M.profit) : '') + '</tbody></table>';
     h += '<h2>Venda da poção <span class="note">(escolha onde vender)</span></h2><div class="cards"><div class="card sale"><div class="ch"><span>' + icoH(x.rid, 'lg') + '<b>' + esc(nameOf(x.rid)) + '</b></span><span class="qty">' + x.r.n + ' por craft</span></div>'
-      + '<div class="sel2"><label>Vender em<select data-o="' + ks + '" data-f="city">' + opt('auto', 'Melhor cidade', so.city || 'auto') + CITIES.map(ct => opt(ct, ct, so.city || 'auto')).join('') + '</select></label>'
-      + '<label>Modo<select data-o="' + ks + '" data-f="mode">' + opt('order', 'Pedido de venda', so.mode || 'order') + opt('instant', 'Venda imediata', so.mode || 'order') + opt('auto', 'Automático (maior receita)', so.mode || 'order') + '</select></label></div>'
+      + '<div class="sel2"><label>Vender em<select data-o="' + ks + '" data-f="city">' + cityOpts(so, c, 'Melhor cidade') + '</select></label>'
+      + '<label>Modo<select data-o="' + ks + '" data-f="mode">' + opt('order', 'Pedido de venda', so.mode || 'order') + opt('instant', 'Venda imediata', so.mode || 'order') + opt('auto', 'Automático (maior receita)', so.mode || 'order') + '</select></label></div>' + redToggle(ks, so, c)
       + '<div class="pl' + (su && su.mode === 'order' ? ' best' : '') + (sale.bo && old(sale.bo.age) ? ' old' : '') + '"><span>Pedido de venda <span class="muted">(líquido)</span></span>' + (sale.bo ? '<small>' + esc(sale.bo.city) + ' · anúncio ' + fmt(sale.bo.price) + ' · ' + fmtAge(sale.bo.age) + '</small><b>' + fmt(sale.bo.net) + '</b>' : '<b>—</b>') + '</div>'
       + '<div class="pl' + (su && su.mode === 'instant' ? ' best' : '') + (sale.bi && old(sale.bi.age) ? ' old' : '') + '"><span>Venda imediata <span class="muted">(líquido)</span></span>' + (sale.bi ? '<small>' + esc(sale.bi.city) + ' · pedido ' + fmt(sale.bi.price) + ' · ' + fmtAge(sale.bi.age) + '</small><b>' + fmt(sale.bi.net) + '</b>' : '<b>—</b>') + '</div>'
       + '<div class="use">' + (su ? 'Você recebe: <b>' + fmt(su.net) + '</b> por ' + uw(x.rid, 1) + ' <span class="muted">(líquido, já sem taxas · ' + (su.city === 'manual' ? 'preço manual, ' + (su.via === 'instant' ? 'venda imediata' : 'pedido de venda') : esc(su.city) + ' · ' + tagOf(su.mode)) + ')</span>' : '<span class="neg">Sem preço de venda nessa seleção.</span>') + '</div>'
@@ -528,7 +537,7 @@
     $('detail').addEventListener('change', e => {
       const k = e.target.dataset.o, f = e.target.dataset.f; if (!k) return;
       const o = S.over[k] = S.over[k] || {};
-      if (f === 'ret') o.ret = e.target.checked;
+      if (f === 'ret' || f === 'noCaerleon') o[f] = e.target.checked;
       else if (f === 'manual') { const v = parseFloat(e.target.value); if (v > 0) o.manual = v; else delete o.manual; }
       else if (e.target.value === '') delete o[f]; else o[f] = e.target.value;
       render();
