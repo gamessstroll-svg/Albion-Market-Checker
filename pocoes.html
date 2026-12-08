@@ -72,6 +72,53 @@
   input[type=text] { font:inherit; color:var(--text); background:var(--input); border:1px solid var(--accent); border-radius:7px; padding:8px 10px; width:100%; }
   .pick { display:grid; grid-template-columns:minmax(260px,2fr) auto 3fr; gap:12px; align-items:end; }
   @media (max-width:760px) { .pick { grid-template-columns:1fr; } }
+
+  /* ===== refino visual ===== */
+  :root { --accentbg:#f6e6d3; --r:9px; }
+  @media (prefers-color-scheme: dark) { :root { --accentbg:#3a2c15; } }
+  input[type=number], input[type=text], select { height:38px; border-radius:var(--r); padding:0 10px; transition:border-color .15s, box-shadow .15s; }
+  input[type=number]:focus, input[type=text]:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+  button { height:38px; border-radius:var(--r); padding:0 16px; transition:filter .15s; } button:hover:not(:disabled) { filter:brightness(1.08); }
+  .box { border-radius:12px; padding:14px 16px; }
+  .sec { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:0 0 8px; }
+  .sec:not(:first-child) { margin-top:16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .chip { position:relative; display:inline-flex; flex-direction:row; align-items:center; gap:8px; min-height:36px; padding:0 14px 0 11px; border:1px solid var(--line); border-radius:999px; background:var(--input); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; user-select:none; white-space:nowrap; transition:background .15s, border-color .15s; }
+  .chip:hover { border-color:var(--accent); }
+  .chip input { position:absolute; opacity:0; width:0; height:0; }
+  .chip .dot { width:15px; height:15px; flex:none; border-radius:50%; border:2px solid var(--muted); display:inline-flex; align-items:center; justify-content:center; font-size:10px; line-height:1; color:#fff; }
+  .chip:has(input:checked) { background:var(--accentbg); border-color:var(--accent); }
+  .chip:has(input:checked) .dot { background:var(--accent); border-color:var(--accent); }
+  .chip:has(input:checked) .dot::after { content:'✓'; }
+  .chip.red:has(input:checked) { background:var(--bad); border-color:transparent; }
+  .chip.red:has(input:checked) .dot { background:var(--neg); border-color:var(--neg); }
+  .chip:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+  .chip:has(input:disabled) { opacity:.65; cursor:default; }
+  .chip small { font-weight:500; color:var(--muted); font-size:11.5px; }
+  .chipgrp { display:inline-flex; align-items:center; gap:6px; }
+  select.mini { width:auto; min-width:74px; height:36px; border-radius:999px; padding:0 10px; }
+  .hint { margin-top:8px; font-size:12px; color:var(--muted); }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px 16px; align-items:start; }
+  .fields .chip.usar { align-self:start; justify-self:start; margin-top:36px; }
+  @media (max-width:700px) { .fields .chip.usar { margin-top:0; } }
+  label.f, .f2 { display:flex; flex-direction:column; gap:3px; }
+  label.f .t, .f2 .t { font-size:13px; font-weight:700; color:var(--text); }
+  label.f .s { font-size:11.5px; font-weight:400; color:var(--muted); min-height:15px; }
+  label.f input { margin-top:2px; } label.f .note { min-height:0; }
+  details { margin-top:12px; }
+  summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:36px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r); background:var(--input); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:'▸'; color:var(--accent); display:inline-block; transition:transform .15s; }
+  details[open] > summary::before { transform:rotate(90deg); }
+  summary:hover { border-color:var(--accent); }
+  details[open] > summary + * { margin-top:10px; }
+  .pick { display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:end; }
+  .pick #status { grid-column:1 / -1; margin:2px 0 0; }
+  .card .foot { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between; padding-top:2px; }
+  .card .foot .man { flex-direction:column; width:130px; } .card .foot .man input { width:100%; }
+  .card .sel2 label { font-size:11.5px; }
+  .card { border-radius:12px; }
+  @media (max-width:760px) { .pick { grid-template-columns:1fr; } .pick button { width:100%; } .card .foot .man { width:100%; } }
 </style>
 </head>
 <body>
@@ -81,25 +128,27 @@
   <div class="sub">Receitas do jogo · preços do Albion Online Data Project · servidor Américas · tudo recalcula na hora</div>
 </header>
 <main>
-  <section class="box">
-    <div class="grid">
-      <label class="ck"><input type="checkbox" id="premium"> Tenho Premium (taxa de venda menor)</label>
-      <label class="ck"><input type="checkbox" id="ignCaerleon"> Ignorar Caerleon em tudo <span class="note">(zona vermelha, PvP)</span></label>
-      <label class="ck"><input type="checkbox" id="bBase"> Bônus base <span class="note">(+18%, desmarque em ilha)</span></label>
-      <label class="ck"><input type="checkbox" id="bCidade"> Bônus da cidade <span class="note">(+15% em Brecilien)</span></label>
-      <label class="ck"><input type="checkbox" id="bCaerleon"> Bônus de Caerleon p/ álcool <span class="note">(+15%; álcool conta como comida)</span></label>
-      <div class="row" style="gap:6px">
-        <label class="ck"><input type="checkbox" id="bEvento"> Evento diário</label>
-        <select id="evVal" style="width:80px"><option value="10">+10%</option><option value="20">+20%</option></select>
-      </div>
+  <section class="box panel">
+    <div class="sec">Conta e bônus</div>
+    <div class="chips">
+      <label class="chip" title="Taxa de venda de 4% em vez de 8%"><input type="checkbox" id="premium"><span class="dot"></span>Premium</label>
+      <label class="chip red" title="Caerleon fica em zona vermelha (PvP com perda total). Ignora os preços de Caerleon em todos os cards."><input type="checkbox" id="ignCaerleon"><span class="dot"></span>Ignorar Caerleon</label>
+      <label class="chip" title="+18% de bônus de fabricação. Desmarque ao craftar em ilha."><input type="checkbox" id="bBase"><span class="dot"></span>Bônus base <small>+18%</small></label>
+      <label class="chip" title="+15% para poções em Brecilien. Desmarque em ilha ou em outra cidade."><input type="checkbox" id="bCidade"><span class="dot"></span>Bônus da cidade <small>+15%</small></label>
+      <label class="chip" title="O álcool conta como comida: o bônus de +15% só existe em Caerleon."><input type="checkbox" id="bCaerleon"><span class="dot"></span>Caerleon p/ álcool <small>+15%</small></label>
+      <span class="chipgrp"><label class="chip"><input type="checkbox" id="bEvento"><span class="dot"></span>Evento diário</label><select id="evVal" class="mini" aria-label="Valor do evento diário"><option value="10">+10%</option><option value="20">+20%</option></select></span>
     </div>
-    <div class="row" style="margin-top:12px">
-      <label>Taxa da estação (prata por 100 de nutrição)
-        <input type="number" id="taxa" min="0" step="1" placeholder="digite o valor de hoje">
-        <span id="taxaInfo" class="note"></span></label>
-      <label>Foco disponível <input type="number" id="focoDia" min="0" max="30000" step="100"><span class="note">recupera 10.000/dia · acumula até 30.000</span></label>
-      <label class="ck" style="align-self:center"><input type="checkbox" id="usarFoco"> Usar foco</label>
-      <label>Meta de poções <input type="number" id="meta" min="0" step="5" placeholder="sem meta"><span class="note" id="metaInfo"></span></label>
+    <div class="hint">Em ilha, desmarque “Bônus base” e “Bônus da cidade”. Passe o mouse sobre cada opção para ver o que ela faz.</div>
+
+    <div class="sec">Craft</div>
+    <div class="fields">
+      <label class="f"><span class="t">Taxa da estação</span><span class="s">prata por 100 de nutrição</span>
+        <input type="number" id="taxa" min="0" step="1" placeholder="valor de hoje"><span id="taxaInfo" class="note"></span></label>
+      <label class="f"><span class="t">Foco disponível</span><span class="s">recupera 10.000/dia · máx. 30.000</span>
+        <input type="number" id="focoDia" min="0" max="30000" step="100"></label>
+      <label class="f"><span class="t">Meta de poções</span><span class="s">deixe vazio para ver 1 craft</span>
+        <input type="number" id="meta" min="0" step="5" placeholder="sem meta"><span class="note" id="metaInfo"></span></label>
+      <label class="chip usar" title="Desmarque para calcular tudo sem foco (por exemplo, para upar spec)"><input type="checkbox" id="usarFoco"><span class="dot"></span>Usar foco</label>
     </div>
     <details>
       <summary>Spec e maestria (cada jogador preenche a sua)</summary>
@@ -126,7 +175,8 @@
   </section>
 
   <section class="box pick">
-    <div class="field" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600">Qual poção ou álcool você quer fazer?
+    <div class="f2">
+      <span class="t">Qual poção ou álcool você quer fazer?</span>
       <div class="combo">
         <input type="text" id="pocao" placeholder="Digite o nome e clique na lista (ex.: tornado, cura, álcool)" autocomplete="off">
         <div id="sugp" class="sug" hidden></div>
@@ -376,7 +426,7 @@
   // ---------- tela ----------
   const opt = (v, t, sel, dis) => '<option value="' + esc(v) + '"' + (String(sel) === String(v) ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + esc(t) + '</option>';
   const cityOpts = (ov, c, autoLabel) => { const ign = noRed(ov, c), cur = ign && RED_ZONE.indexOf(ov.city) >= 0 ? 'auto' : (ov.city || 'auto'); return opt('auto', autoLabel, cur) + CITIES.map(ct => opt(ct, ct, cur, ign && RED_ZONE.indexOf(ct) >= 0)).join(''); };
-  const redToggle = (k, ov, c) => '<label class="ck tog"><input type="checkbox" data-o="' + k + '" data-f="noCaerleon"' + (noRed(ov, c) ? ' checked' : '') + (c.ignCaerleon ? ' disabled' : '') + '> Ignorar Caerleon <span class="note">' + (c.ignCaerleon ? '(ligado no painel)' : '(zona vermelha)') + '</span></label>';
+  const redToggle = (k, ov, c) => '<label class="chip red"' + (c.ignCaerleon ? ' title="Ligado no painel"' : '') + '><input type="checkbox" data-o="' + k + '" data-f="noCaerleon"' + (noRed(ov, c) ? ' checked' : '') + (c.ignCaerleon ? ' disabled' : '') + '><span class="dot"></span>Ignorar Caerleon' + (c.ignCaerleon ? ' <small>painel</small>' : '') + '</label>';
   const cls = v => v === null ? '' : v < 0 ? 'neg' : 'pos';
   const money = v => v === null || v === undefined ? '—' : fmt(v);
   const tagOf = m => m === 'order' ? 'pedido' : m === 'instant' ? 'na hora' : m === 'manual' ? 'manual' : '';
@@ -463,12 +513,12 @@
       const route = u && u.conv ? '<div class="alert">⚠ Melhor preço: ' + esc(routeText(i, u, e.f)) + ' · Checar taxa de uso da bancada</div>' : '';
       h += '<div class="card"><div class="ch"><span>' + icoH(i.id, 'lg') + '<b>' + esc(nameOf(i.id)) + '</b> <span class="badge">T' + tierOf(i.id) + '</span></span><span class="qty">× ' + i.qty + '</span></div>'
         + '<div class="sel2"><label>Comprar em<select data-o="' + k + '" data-f="city">' + cityOpts(ov, c, 'Mais barata') + '</select></label>'
-        + '<label>Modo<select data-o="' + k + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></label></div>' + redToggle(k, ov, c)
+        + '<label>Modo<select data-o="' + k + '" data-f="mode">' + opt('auto', 'Automático', ov.mode || 'auto') + opt('instant', 'Compra na hora', ov.mode || 'auto') + opt('order', 'Pedido de compra', ov.mode || 'auto') + '</select></label></div>'
         + (e.opts ? tierRows() : pl('Compra na hora', e.bi, 'instant') + pl('Pedido de compra <span class="muted">(+ajuste e taxa)</span>', e.bo, 'order')) + route
         + '<div class="use">' + (u ? 'Usado: <b>' + fmt(u.unit) + '</b> <span class="muted">' + (u.city === 'manual' ? 'preço manual' : esc(u.city) + ' · ' + tagOf(u.mode)) + '</span><br>Custo no craft: <b>' + fmt(u.unit * i.qty * (i.ret ? 1 - rr : 1)) + '</b> <span class="muted">(' + (foco ? 'c/ foco' : 's/ foco') + ')</span>' : '<span class="neg">Sem preço nessa seleção — tente "Mais barata" ou digite um preço manual.</span>')
         + (buyNow ? '<br>Comprar para a meta: <b>' + Math.ceil(buyNow.rec * per).toLocaleString('pt-BR') + (u && u.conv ? '× T' + u.srcTier : '') + '</b> <span class="muted">' + (buyNow.rec === buyNow.max ? '(estoque inteiro' : '(mín. ' + Math.ceil(buyNow.min * per).toLocaleString('pt-BR') + ' · sem retorno ' + Math.ceil(buyNow.max * per).toLocaleString('pt-BR')) + (u && u.conv ? ' · com a conversão' : '') + ')</span>' : '') + '</div>'
-        + '<div class="sel2"><label class="ck"><input type="checkbox" data-o="' + k + '" data-f="ret"' + (i.ret ? ' checked' : '') + '> Retorna no craft</label>'
-        + '<label>Preço manual<input type="number" min="0" data-o="' + k + '" data-f="manual" value="' + (ov.manual || '') + '" placeholder="—"></label></div></div>';
+        + '<div class="foot"><div class="chips">' + redToggle(k, ov, c) + '<label class="chip"><input type="checkbox" data-o="' + k + '" data-f="ret"' + (i.ret ? ' checked' : '') + '><span class="dot"></span>Retorna no craft</label></div>'
+        + '<label class="man">Preço manual<input type="number" min="0" data-o="' + k + '" data-f="manual" value="' + (ov.manual || '') + '" placeholder="—"></label></div></div>';
     });
     h += '</div>';
 
@@ -480,10 +530,11 @@
       + (M ? sumRow('Meta: ' + M.nCr + ' crafts', M.cost, M.rev, M.profit) : '') + '</tbody></table>';
     h += '<h2>Venda da poção <span class="note">(escolha onde vender)</span></h2><div class="cards"><div class="card sale"><div class="ch"><span>' + icoH(x.rid, 'lg') + '<b>' + esc(nameOf(x.rid)) + '</b></span><span class="qty">' + x.r.n + ' por craft</span></div>'
       + '<div class="sel2"><label>Vender em<select data-o="' + ks + '" data-f="city">' + cityOpts(so, c, 'Melhor cidade') + '</select></label>'
-      + '<label>Modo<select data-o="' + ks + '" data-f="mode">' + opt('order', 'Pedido de venda', so.mode || 'order') + opt('instant', 'Venda imediata', so.mode || 'order') + opt('auto', 'Automático (maior receita)', so.mode || 'order') + '</select></label></div>' + redToggle(ks, so, c)
+      + '<label>Modo<select data-o="' + ks + '" data-f="mode">' + opt('order', 'Pedido de venda', so.mode || 'order') + opt('instant', 'Venda imediata', so.mode || 'order') + opt('auto', 'Automático (maior receita)', so.mode || 'order') + '</select></label></div>'
       + '<div class="pl' + (su && su.mode === 'order' ? ' best' : '') + (sale.bo && old(sale.bo.age) ? ' old' : '') + '"><span>Pedido de venda <span class="muted">(líquido)</span></span>' + (sale.bo ? '<small>' + esc(sale.bo.city) + ' · anúncio ' + fmt(sale.bo.price) + ' · ' + fmtAge(sale.bo.age) + '</small><b>' + fmt(sale.bo.net) + '</b>' : '<b>—</b>') + '</div>'
       + '<div class="pl' + (su && su.mode === 'instant' ? ' best' : '') + (sale.bi && old(sale.bi.age) ? ' old' : '') + '"><span>Venda imediata <span class="muted">(líquido)</span></span>' + (sale.bi ? '<small>' + esc(sale.bi.city) + ' · pedido ' + fmt(sale.bi.price) + ' · ' + fmtAge(sale.bi.age) + '</small><b>' + fmt(sale.bi.net) + '</b>' : '<b>—</b>') + '</div>'
       + '<div class="use">' + (su ? 'Você recebe: <b>' + fmt(su.net) + '</b> por ' + uw(x.rid, 1) + ' <span class="muted">(líquido, já sem taxas · ' + (su.city === 'manual' ? 'preço manual, ' + (su.via === 'instant' ? 'venda imediata' : 'pedido de venda') : esc(su.city) + ' · ' + tagOf(su.mode)) + ')</span>' : '<span class="neg">Sem preço de venda nessa seleção.</span>') + '</div>'
+      + '<div class="chips">' + redToggle(ks, so, c) + '</div>'
       + '<div class="sel2"><label>Preço manual de venda<input type="number" min="0" data-o="' + ks + '" data-f="manual" value="' + (so.manual || '') + '" placeholder="—"></label>'
       + '<label>Taxa aplicada<select data-o="' + ks + '" data-f="manualMode">' + opt('order', 'Pedido de venda', so.manualMode || 'order') + opt('instant', 'Venda imediata', so.manualMode || 'order') + '</select></label></div>'
       + '<div class="alert" style="background:transparent;border-style:dashed">' + (+so.manual > 0 ? 'O valor digitado é o preço <b>bruto</b>. Taxa aplicada no cálculo: ' + (mm === 'order' ? 'venda ' + pct(stR) + ' + ordem ' + pct(c.orderFee) : 'venda ' + pct(stR)) + ' = <b>' + pct(feeMan) + '</b> → líquido ' + fmt(so.manual * (1 - feeMan)) + ' por ' + uw(x.rid, 1) + '. Cidade e modo acima ficam ignorados.' : 'Digite o preço <b>bruto</b>: a taxa do modo escolhido ao lado é aplicada no cálculo, não no valor digitado.') + '</div>'
