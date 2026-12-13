@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-title="Mercado Albion – {server}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mercado Albion – Américas</title>
+<title>Mercado Albion</title>
 <style>
   :root {
     --bg:#f6f4ef; --card:#ffffff; --text:#25221c; --muted:#6f685c; --line:#e3ded2;
@@ -85,65 +85,67 @@
 </head>
 <body>
 <header>
-  <nav class="nav"><a href="index.html" class="on">Mercado</a><a href="pocoes.html">Poções</a></nav>
-  <h1>⚗️ Mercado Albion</h1>
-  <div class="sub">Preços do Albion Online Data Project · servidor Américas</div>
+  <div class="topbar"><nav class="nav"><a href="index.html" class="on" data-i18n>Mercado</a><a href="pocoes.html" data-i18n>Poções</a></nav><div id="ctl"></div></div>
+  <h1 data-i18n>⚗️ Mercado Albion</h1>
+  <div class="sub" id="sub" data-sub="Preços do Albion Online Data Project · servidor {server}"></div>
 </header>
 <main>
   <section class="filters">
-    <div class="field">Nome do item
+    <div class="field"><span data-i18n>Nome do item</span>
       <div class="combo">
-        <input type="text" id="nome" placeholder="Digite e clique no item da lista…" autocomplete="off" autofocus>
+        <input type="text" id="nome" data-i18n-ph="Digite e clique no item da lista…" placeholder="Digite e clique no item da lista…" autocomplete="off" autofocus>
         <div id="sug" class="sug" hidden></div>
       </div>
     </div>
-    <label>Tier
-      <select id="tier"><option value="all">Todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+    <label><span data-i18n>Tier</span>
+      <select id="tier"><option value="all" data-i18n>Todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
     </label>
-    <label>Encantamento
-      <select id="ench"><option value="all">Todos</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+    <label><span data-i18n>Encantamento</span>
+      <select id="ench"><option value="all" data-i18n>Todos</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
     </label>
-    <label>Qualidade
+    <label><span data-i18n>Qualidade</span>
       <select id="qual">
-        <option value="1" selected>Q1 – Normal</option><option value="2">Q2 – Bom</option><option value="3">Q3 – Excelente</option>
-        <option value="4">Q4 – Excepcional</option><option value="5">Q5 – Obra-prima</option><option value="all">Todas</option>
+        <option value="1" selected data-i18n>Q1 – Normal</option><option value="2" data-i18n>Q2 – Bom</option><option value="3" data-i18n>Q3 – Excelente</option>
+        <option value="4" data-i18n>Q4 – Excepcional</option><option value="5" data-i18n>Q5 – Obra-prima</option><option value="all" data-i18n>Todas</option>
       </select>
     </label>
-    <label>Cidade
+    <label><span data-i18n>Cidade</span>
       <select id="cidade"></select>
     </label>
   </section>
   <div class="chips" id="chips"></div>
   <div class="opts">
-    <label class="chip" title="Esconde as cidades em que o item não tem nenhum preço"><input type="checkbox" id="hide" checked><span class="dot"></span>Ocultar cidades sem preço</label>
-    <label class="oldf">Scan velho a partir de <input type="number" id="old" value="24" min="1"> h</label>
-    <button id="refresh">Atualizar agora</button>
+    <label class="chip" data-i18n-title="Esconde as cidades em que o item não tem nenhum preço" title="Esconde as cidades em que o item não tem nenhum preço"><input type="checkbox" id="hide" checked><span class="dot"></span><span data-i18n>Ocultar cidades sem preço</span></label>
+    <label class="oldf"><span data-i18n>Scan velho a partir de</span> <input type="number" id="old" value="24" min="1"> <span data-i18n>h</span></label>
+    <button id="refresh" data-i18n>Atualizar agora</button>
   </div>
-  <div id="status">Carregando catálogo…</div>
-  <div class="wrap"><div id="results"><div class="empty">Digite o nome de um item e clique nele na lista.</div></div></div>
+  <div id="status"></div>
+  <div class="wrap"><div id="results"></div></div>
 </main>
-<footer>
+<footer data-i18n>
   <b>Pedido de venda</b> = menor preço anunciado (é o que você paga ao <i>comprar na hora</i>).
   <b>Pedido de compra</b> = maior ordem de compra aberta (é o que você recebe ao <i>vender na hora</i>).
   Verde = melhor preço entre as cidades listadas; vermelho = scan antigo. Os dados vêm de jogadores que usam o Albion Data Client,
   então a coluna <b>Idade</b> mostra o quão velho é cada preço.
 </footer>
 
+<script src="js/i18n.js"></script>
 <script>
 (() => {
   'use strict';
-  const API_DIRECT = 'https://west.albion-online-data.com/api/v2/stats/prices/';
   const API_PROXY  = '/api/prices';
   const CITIES = ['Brecilien','Caerleon','Lymhurst','Bridgewatch','Martlock','Fort Sterling','Thetford','Black Market'];
   const MAX_ITEMS = 40, MAX_URL = 3500, CACHE_MS = 120000;
 
   const $ = id => document.getElementById(id);
+  const t = I18N.t, nm = it => I18N.lang() === 'pt' ? it.pt : it.en;
   // ícone oficial do item (já vem com moldura de tier e encantamento: T4_BAG@2 etc.)
   const ICON_URL = 'https://render.albiononline.com/v1/item/';
   function icon(id, cls) { const i = document.createElement('img'); i.className = 'ico' + (cls ? ' ' + cls : ''); i.src = ICON_URL + id + '.png?size=64'; i.loading = 'lazy'; i.alt = ''; i.width = i.height = cls === 'lg' ? 36 : 28; i.onerror = () => { i.style.visibility = 'hidden'; }; return i; }
   const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const fmt = n => n.toLocaleString('pt-BR');
-  const QUAL = { 1:'Normal', 2:'Bom', 3:'Excelente', 4:'Excepcional', 5:'Obra-prima' };
+  const fmt = n => n.toLocaleString(I18N.locale());
+  const QUAL_PT = ['Normal', 'Bom', 'Excelente', 'Excepcional', 'Obra-prima'];
+  const qualName = q => QUAL_PT[q - 1] ? t(QUAL_PT[q - 1]) : q;
 
   let ITEMS = [], seq = 0, useProxy = false, last = null;
   const cache = new Map();
@@ -166,7 +168,7 @@
 
   // ---------- catálogo e seleção ----------
   function parseId(id) { const m = id.match(/^T(\d)_(.+?)(?:@(\d))?$/); return m ? { tier:+m[1], ench:+(m[3] || 0) } : { tier:0, ench:0 }; }
-  const byTierName = (a, b) => a.tier - b.tier || a.pt.localeCompare(b.pt, 'pt-BR') || a.ench - b.ench;
+  const byTierName = (a, b) => a.tier - b.tier || nm(a).localeCompare(nm(b), I18N.locale()) || a.ench - b.ench;
   let selected = [], sugItems = [], sugAct = -1;
 
   // itens que combinam com o texto digitado + tier/encantamento (só para as sugestões; não chama a API)
@@ -177,7 +179,7 @@
     if (raw.length < 2 && !terms.length) { /* só tier/encantamento escolhidos */ }
     const ids = new Set(selected.map(i => i.id));
     const all = ITEMS.filter(it => !ids.has(it.id) && (tier === 'all' || it.tier === +tier) && (ench === 'all' || it.ench === +ench) && terms.every(t => it.hay.indexOf(t) >= 0));
-    const starts = it => norm(it.pt).indexOf(raw) === 0 ? 0 : 1;   // nomes que COMEÇAM com o texto vêm primeiro
+    const starts = it => norm(nm(it)).indexOf(raw) === 0 ? 0 : 1;   // nomes que COMEÇAM com o texto vêm primeiro
     all.sort((x, y) => (raw ? starts(x) - starts(y) : 0) || byTierName(x, y));
     return all;
   }
@@ -195,11 +197,11 @@
     const box = $('chips'); box.innerHTML = '';
     selected.forEach(it => {
       const c = document.createElement('span'); c.className = 'chip';
-      c.appendChild(document.createTextNode(it.pt + ' ')); const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench; c.appendChild(sm);
-      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Remover'; x.addEventListener('click', () => removeItem(it.id)); c.appendChild(x);
+      c.appendChild(document.createTextNode(nm(it) + ' ')); const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench; c.appendChild(sm);
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = t('Remover'); x.addEventListener('click', () => removeItem(it.id)); c.appendChild(x);
       box.appendChild(c);
     });
-    if (selected.length > 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'Limpar tudo'; b.addEventListener('click', clearAll); box.appendChild(b); }
+    if (selected.length > 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = t('Limpar tudo'); b.addEventListener('click', clearAll); box.appendChild(b); }
   }
 
   // ---------- lista de sugestões ----------
@@ -211,21 +213,21 @@
     if (all === null) { closeSug(); return; }
     sug.innerHTML = ''; sugItems = all.slice(0, 12); sugAct = sugItems.length ? 0 : -1;
     const row = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html) d.textContent = html; return d; };
-    if (!all.length) { sug.appendChild(row('info', 'Nenhum item encontrado.')); sug.hidden = false; return; }
+    if (!all.length) { sug.appendChild(row('info', t('Nenhum item encontrado.'))); sug.hidden = false; return; }
     const room = MAX_ITEMS - selected.length;
     if (all.length > 1 && all.length <= room) {
-      const d = row('all', '➕ Adicionar todos os ' + all.length + ' resultados');
+      const d = row('all', t('➕ Adicionar todos os {n} resultados', { n:all.length }));
       d.addEventListener('mousedown', e => { e.preventDefault(); addItems(all); });
       sug.appendChild(d);
     }
     sugItems.forEach((it, i) => {
-      const d = row('opt'); const l = document.createElement('span'); l.className = 'l'; l.appendChild(icon(it.id)); l.appendChild(document.createTextNode(it.pt)); d.appendChild(l);
+      const d = row('opt'); const l = document.createElement('span'); l.className = 'l'; l.appendChild(icon(it.id)); l.appendChild(document.createTextNode(nm(it))); d.appendChild(l);
       const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench; d.appendChild(sm);
       d.addEventListener('mousedown', e => { e.preventDefault(); addItems([it]); });
       d.addEventListener('mousemove', () => { sugAct = i; markAct(); });
       sug.appendChild(d);
     });
-    if (all.length > sugItems.length) sug.appendChild(row('info', 'e mais ' + (all.length - sugItems.length) + '… continue digitando ou filtre por tier/encantamento'));
+    if (all.length > sugItems.length) sug.appendChild(row('info', t('e mais {n}… continue digitando ou filtre por tier/encantamento', { n:all.length - sugItems.length })));
     sug.hidden = false; markAct();
   }
 
@@ -243,18 +245,18 @@
   async function getJson(chunk, locs, q) {
     if (!useProxy) {
       try {
-        const r = await fetch(API_DIRECT + chunk.join(',') + '?locations=' + locs + q);
+        const r = await fetch(I18N.apiBase() + chunk.join(',') + '?locations=' + locs + q);
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return await r.json();
       } catch (e) { useProxy = true; }   // CORS/rede: passa a usar o proxy da Vercel
     }
-    const r2 = await fetch(API_PROXY + '?items=' + encodeURIComponent(chunk.join(',')) + '&locations=' + locs + q);
+    const r2 = await fetch(API_PROXY + '?server=' + I18N.serverKey() + '&items=' + encodeURIComponent(chunk.join(',')) + '&locations=' + locs + q);
     if (!r2.ok) throw new Error('proxy HTTP ' + r2.status);
     return await r2.json();
   }
 
   async function fetchPrices(ids, cities, quality, force) {
-    const key = ids.join(',') + '|' + cities.join(',') + '|' + quality;
+    const key = I18N.serverKey() + '|' + ids.join(',') + '|' + cities.join(',') + '|' + quality;
     const hit = cache.get(key);
     if (!force && hit && Date.now() - hit.t < CACHE_MS) return hit.data;
     const locs = cities.map(encodeURIComponent).join(',');
@@ -291,7 +293,7 @@
     const byKey = new Map();
     records.forEach(r => byKey.set(r.item_id + '|' + r.city + '|' + r.quality, r));
     const table = document.createElement('table');
-    table.innerHTML = '<thead><tr><th>Cidade</th><th>Qual.</th><th>Pedido de venda<br>(menor anunciado)</th><th>Idade</th><th>Pedido de compra<br>(maior ordem)</th><th>Idade</th><th>Diferença<br>(venda − compra)</th></tr></thead>';
+    table.innerHTML = '<thead><tr><th>' + t('Cidade') + '</th><th>' + t('Qual.') + '</th><th>' + t('Pedido de venda<br>(menor anunciado)') + '</th><th>' + t('Idade') + '</th><th>' + t('Pedido de compra<br>(maior ordem)') + '</th><th>' + t('Idade') + '</th><th>' + t('Diferença<br>(venda − compra)') + '</th></tr></thead>';
     const tb = document.createElement('tbody');
     let shown = 0;
     sel.items.forEach(it => {
@@ -307,7 +309,7 @@
       if (!rowsByQ.length) return;
       const head = document.createElement('tr'); head.className = 'item';
       const hc = document.createElement('td'); hc.colSpan = 7;
-      hc.appendChild(icon(it.id, 'lg')); hc.appendChild(document.createTextNode(it.pt)); const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench + ' · ' + it.id; hc.appendChild(sm);
+      hc.appendChild(icon(it.id, 'lg')); hc.appendChild(document.createTextNode(nm(it))); const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench + ' · ' + it.id; hc.appendChild(sm);
       head.appendChild(hc); tb.appendChild(head);
       rowsByQ.forEach(rows => {
         const withS = rows.filter(x => x.sell), withB = rows.filter(x => x.buy);
@@ -315,7 +317,7 @@
         const maxB = withB.length > 1 ? Math.max(...withB.map(x => x.buy)) : null;
         rows.forEach(x => {
           const tr = document.createElement('tr');
-          tr.appendChild(td(x.c)); tr.appendChild(td(QUAL[x.qu] || x.qu));
+          tr.appendChild(td(x.c)); tr.appendChild(td(qualName(x.qu)));
           tr.appendChild(td(x.sell ? fmt(x.sell) : '—', x.sell && x.sell === minS ? 'best' : ''));
           tr.appendChild(td(fmtAge(x.aS), 'age' + (x.aS !== null && x.aS > oldH ? ' old' : '')));
           tr.appendChild(td(x.buy ? fmt(x.buy) : '—', x.buy && x.buy === maxB ? 'best' : ''));
@@ -326,7 +328,7 @@
       });
     });
     box.innerHTML = '';
-    if (!shown) { box.innerHTML = '<div class="empty">Nenhum preço encontrado para esse filtro. Desmarque "Ocultar cidades sem preço" para ver as linhas vazias.</div>'; return; }
+    if (!shown) { box.innerHTML = '<div class="empty">' + t('Nenhum preço encontrado para esse filtro. Desmarque "Ocultar cidades sem preço" para ver as linhas vazias.') + '</div>'; return; }
     table.appendChild(tb); box.appendChild(table);
   }
 
@@ -334,30 +336,34 @@
     const my = ++seq;
     if (!ITEMS.length) return;
     if (!selected.length) {
-      last = null; $('results').innerHTML = '<div class="empty">Digite o nome de um item e clique nele na lista.</div>';
-      setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo. Escolha um item para ver os preços.'); return;
+      last = null; $('results').innerHTML = '<div class="empty">' + t('Digite o nome de um item e clique nele na lista.') + '</div>';
+      idleStatus(); return;
     }
     const sel = { items: selected.slice() };
     const cityVal = $('cidade').value, cities = cityVal === 'all' ? CITIES : [cityVal];
-    setStatus('Buscando preços de ' + sel.items.length + ' item(ns)…');
+    setStatus(t('Buscando preços de {n} item(ns)…', { n:sel.items.length }));
     $('refresh').disabled = true;
     try {
       const records = await fetchPrices(sel.items.map(i => i.id), cities, $('qual').value, force);
       if (my !== seq) return;
       last = { sel, records, cities };
       render();
-      const hh = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
-      setStatus(sel.items.length + ' item(ns) · consultado às ' + hh + (useProxy ? ' · via proxy' : ''));
+      const hh = new Date().toLocaleTimeString(I18N.locale(), { hour:'2-digit', minute:'2-digit' });
+      setStatus(t('{n} item(ns) · consultado às {hh}', { n:sel.items.length, hh }) + (useProxy ? t(' · via proxy') : ''));
     } catch (e) {
       if (my !== seq) return;
-      setStatus('Não consegui consultar a API de preços (' + e.message + '). Tente de novo em instantes.', true);
+      setStatus(t('Não consegui consultar a API de preços ({e}). Tente de novo em instantes.', { e:e.message }), true);
     } finally { if (my === seq) $('refresh').disabled = false; }
   }
 
   // ---------- início ----------
   const cs = $('cidade');
-  cs.innerHTML = '<option value="all">Todas</option>' + CITIES.map(c => '<option>' + c + '</option>').join('');
-  loadPrefs();
+  function idleStatus() { setStatus(t('{n} itens no catálogo. Escolha um item para ver os preços.', { n:ITEMS.length.toLocaleString(I18N.locale()) })); }
+  function buildCities() { const cur = cs.value || 'all'; cs.innerHTML = '<option value="all">' + t('Todas') + '</option>' + CITIES.map(c => '<option>' + c + '</option>').join(''); cs.value = cur; }
+  buildCities(); loadPrefs();
+  setStatus(t('Carregando catálogo…')); $('results').innerHTML = '<div class="empty">' + t('Digite o nome de um item e clique nele na lista.') + '</div>';
+  I18N.on('lang', () => { buildCities(); renderChips(); closeSug(); run(false); });
+  I18N.on('server', () => { cache.clear(); useProxy = false; last = null; run(true); });
 
   const nome = $('nome');
   nome.addEventListener('input', renderSuggest);
@@ -383,9 +389,9 @@
       selected = ids.map(id => map.get(id)).filter(Boolean).slice(0, MAX_ITEMS).sort(byTierName);
     } catch (e) {}
     renderChips();
-    setStatus(ITEMS.length.toLocaleString('pt-BR') + ' itens no catálogo. Escolha um item para ver os preços.');
+    idleStatus();
     if (selected.length) run(false);
-  }).catch(() => setStatus('Não consegui carregar data/items.json. Abra o site por um servidor (não clicando no arquivo).', true));
+  }).catch(() => setStatus(t('Não consegui carregar data/items.json. Abra o site por um servidor (não clicando no arquivo).'), true));
 })();
 </script>
 </body>
