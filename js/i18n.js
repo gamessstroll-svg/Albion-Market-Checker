@@ -288,14 +288,55 @@
     fillControls();
   }
 
-  function fillControls() {
-    var ls = document.getElementById('langSel'), ss = document.getElementById('srvSel');
-    if (!ls || !ss) return;
-    ls.innerHTML = Object.keys(LANGS).map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + LANGS[k] + '</option>'; }).join('');
-    ss.innerHTML = Object.keys(SERVERS).map(function (k) { return '<option value="' + k + '"' + (k === server ? ' selected' : '') + '>' + serverName(k) + '</option>'; }).join('');
-    document.getElementById('langLbl').title = t('Idioma'); document.getElementById('srvLbl').title = t('Servidor de preços');
-    ls.setAttribute('aria-label', t('Idioma')); ss.setAttribute('aria-label', t('Servidor de preços'));
+  var ICON = {
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9z"/></svg>',
+    server: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    check: '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
+  };
+
+  // Menu suspenso próprio (o <select> nativo fica ilegível no tema escuro). Acessível por teclado.
+  function Dropdown(id, icon, getItems, getValue, onPick, getTitle) {
+    var root = document.createElement('div'); root.className = 'dd'; root.id = id;
+    root.innerHTML = '<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">' + icon + '<span class="dd-cur"></span>' + ICON.chev + '</button><div class="dd-menu" role="listbox" hidden></div>';
+    var btn = root.firstChild, menu = root.lastChild;
+    function els() { return Array.prototype.slice.call(menu.querySelectorAll('.dd-item')); }
+    function mark(i) { els().forEach(function (el, k) { el.classList.toggle('act', k === i); }); if (els()[i]) els()[i].focus(); }
+    function render() {
+      var its = getItems(), cur = getValue(), curLabel = '';
+      its.forEach(function (i) { if (i.v === cur) curLabel = i.label; });
+      btn.querySelector('.dd-cur').textContent = curLabel;
+      btn.title = getTitle(); btn.setAttribute('aria-label', getTitle() + ': ' + curLabel); menu.setAttribute('aria-label', getTitle());
+      menu.innerHTML = its.map(function (i) {
+        return '<div class="dd-item" role="option" tabindex="-1" data-v="' + i.v + '" aria-selected="' + (i.v === cur) + '">' + ICON.check + '<span>' + i.label + '</span>' + (i.tag ? '<span class="tag">' + i.tag + '</span>' : '') + '</div>';
+      }).join('');
+    }
+    function open() {
+      if (!menu.hidden) return;
+      document.querySelectorAll('.dd-menu').forEach(function (m) { m.hidden = true; });
+      menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      var i = 0; els().forEach(function (el, k) { if (el.getAttribute('aria-selected') === 'true') i = k; }); mark(i);
+    }
+    function close(back) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); }
+    function pick(el) { var v = el.getAttribute('data-v'); close(true); onPick(v); }
+    btn.addEventListener('click', function () { if (menu.hidden) open(); else close(false); });
+    btn.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+    menu.addEventListener('click', function (e) { var el = e.target.closest('.dd-item'); if (el) pick(el); });
+    menu.addEventListener('mousemove', function (e) { var el = e.target.closest('.dd-item'); if (el) mark(els().indexOf(el)); });
+    menu.addEventListener('keydown', function (e) {
+      var list = els(), i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); mark((i + 1) % list.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark((i - 1 + list.length) % list.length); }
+      else if (e.key === 'Home') { e.preventDefault(); mark(0); } else if (e.key === 'End') { e.preventDefault(); mark(list.length - 1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) pick(list[i]); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); } else if (e.key === 'Tab') close(false);
+    });
+    document.addEventListener('mousedown', function (e) { if (!root.contains(e.target)) close(false); });
+    root.render = render; render(); return root;
   }
+
+  var langDD, srvDD;
+  function fillControls() { if (langDD) { langDD.render(); srvDD.render(); } }
 
   function emit(ev) { listeners[ev].forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } }); }
   function setLang(l) { if (!LANGS[l] || l === lang) return; lang = l; try { localStorage.setItem(LS_L, l); } catch (e) {} apply(); emit('lang'); }
@@ -303,19 +344,35 @@
 
   function mount() {
     var css = document.createElement('style');
-    css.textContent = '.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}'
+    css.textContent = ':root{color-scheme:light dark}'
+      + 'option{background:var(--card);color:var(--text)}'
+      + '.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}'
       + '#ctl{display:flex;gap:8px;flex-wrap:wrap}'
-      + '.pillsel{display:inline-flex;flex-direction:row;align-items:center;gap:4px;height:36px;padding:0 4px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--input);font-size:14px}'
-      + '.pillsel:hover{border-color:var(--accent)}'
-      + '.pillsel select{border:none;background:transparent;box-shadow:none;height:34px;width:auto;padding:0 8px 0 4px;font-weight:600;font-size:13px;color:var(--text);cursor:pointer}'
-      + '.pillsel select:focus{outline:none;box-shadow:none}.pillsel:has(select:focus-visible){outline:2px solid var(--accent);outline-offset:2px}';
+      + '.dd{position:relative}'
+      + '.dd-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--input);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}'
+      + '.dd-btn:hover,.dd-btn[aria-expanded=true]{border-color:var(--accent)}'
+      + '.dd-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
+      + '.dd-btn svg{width:16px;height:16px;flex:none;color:var(--accent)}'
+      + '.dd-btn .chev{width:14px;height:14px;color:var(--muted);transition:transform .15s}'
+      + '.dd-btn[aria-expanded=true] .chev{transform:rotate(180deg)}'
+      + '.dd-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:100%;width:max-content;max-width:260px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.3)}'
+      + '.dd-menu[hidden]{display:none}'
+      + '.dd-item{display:flex;align-items:center;gap:9px;padding:9px 12px 9px 9px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--text);cursor:pointer;white-space:nowrap;outline:none}'
+      + '.dd-item.act,.dd-item:hover{background:var(--head)}'
+      + '.dd-item .ck{width:15px;height:15px;flex:none;color:var(--accent);visibility:hidden}'
+      + '.dd-item[aria-selected=true]{font-weight:700;background:var(--accentbg,var(--head))}'
+      + '.dd-item[aria-selected=true] .ck{visibility:visible}'
+      + '.dd-item .tag{margin-left:auto;padding-left:14px;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--muted)}';
     document.head.appendChild(css);
     var box = document.getElementById('ctl');
     if (box) {
-      box.innerHTML = '<label class="pillsel" id="langLbl"><span aria-hidden="true">🌐</span><select id="langSel"></select></label>'
-        + '<label class="pillsel" id="srvLbl"><span aria-hidden="true">📡</span><select id="srvSel"></select></label>';
-      document.getElementById('langSel').addEventListener('change', function (e) { setLang(e.target.value); });
-      document.getElementById('srvSel').addEventListener('change', function (e) { setServer(e.target.value); });
+      langDD = Dropdown('langDD', ICON.globe,
+        function () { return Object.keys(LANGS).map(function (k) { return { v: k, label: LANGS[k], tag: k.toUpperCase() }; }); },
+        function () { return lang; }, setLang, function () { return t('Idioma'); });
+      srvDD = Dropdown('srvDD', ICON.server,
+        function () { return Object.keys(SERVERS).map(function (k) { return { v: k, label: serverName(k) }; }); },
+        function () { return server; }, setServer, function () { return t('Servidor de preços'); });
+      box.appendChild(langDD); box.appendChild(srvDD);
     }
     apply();
   }
