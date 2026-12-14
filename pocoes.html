@@ -134,7 +134,8 @@
       <label class="chip" data-i18n-title="Taxa de venda de 4% em vez de 8%" title="Taxa de venda de 4% em vez de 8%"><input type="checkbox" id="premium"><span class="dot"></span><span data-i18n>Premium</span></label>
       <label class="chip red" data-i18n-title="Caerleon fica em zona vermelha (PvP com perda total). Ignora os preços de Caerleon em todos os cards." title="Caerleon fica em zona vermelha (PvP com perda total). Ignora os preços de Caerleon em todos os cards."><input type="checkbox" id="ignCaerleon"><span class="dot"></span><span data-i18n>Ignorar Caerleon</span></label>
       <label class="chip" data-i18n-title="+18% de bônus de fabricação. Desmarque ao craftar em ilha." title="+18% de bônus de fabricação. Desmarque ao craftar em ilha."><input type="checkbox" id="bBase"><span class="dot"></span><span data-i18n>Bônus base</span> <small>+18%</small></label>
-      <label class="chip" data-i18n-title="+15% para poções e álcool em Brecilien. Desmarque em ilha ou em outra cidade." title="+15% para poções e álcool em Brecilien. Desmarque em ilha ou em outra cidade."><input type="checkbox" id="bCidade"><span class="dot"></span><span data-i18n>Bônus da cidade</span> <small>+15%</small></label>
+      <label class="chip" data-i18n-title="+15% para poções em Brecilien. Desmarque em ilha ou em outra cidade." title="+15% para poções em Brecilien. Desmarque em ilha ou em outra cidade."><input type="checkbox" id="bCidade"><span class="dot"></span><span data-i18n>Bônus da cidade</span> <small>+15%</small></label>
+      <label class="chip" data-i18n-title="O álcool só ganha +15% em Caerleon (bônus de comida). Em Brecilien vale só o bônus base." title="O álcool só ganha +15% em Caerleon (bônus de comida). Em Brecilien vale só o bônus base."><input type="checkbox" id="bCaerleon"><span class="dot"></span><span data-i18n>Caerleon p/ álcool</span> <small>+15%</small></label>
       <span class="chipgrp"><label class="chip"><input type="checkbox" id="bEvento"><span class="dot"></span><span data-i18n>Evento diário</span></label><select id="evVal" class="mini" data-i18n-aria="Valor do evento diário" aria-label="Valor do evento diário"><option value="10">+10%</option><option value="20">+20%</option></select></span>
     </div>
     <div class="hint" data-i18n>Em ilha, desmarque “Bônus base” e “Bônus da cidade”. Passe o mouse sobre cada opção para ver o que ela faz.</div>
@@ -216,7 +217,7 @@
     ['POTION_STONESKIN','Resistência',22.5],['POTION_REVIVE','Crescimento',22.5],['POTION_ENERGY','Energia',22.5],['POTION_HEAL','Cura',22.5],
     ['POTION_LIFEWARD','Salva-Vidas',11.25],['POTION_TORNADO','Tornado Engarrafado',11.25],['POTION_GATHER','Coleta',11.25],['POTION_LAVA','Infernal',11.25],
     ['POTION_BERSERK','Fúria',11.25],['POTION_ACID','Ácida',11.25],['POTION_CLEANSE2','Purificadora',11.25],['POTION_MOB_RESET','Calmante',11.25]];
-  const DEF = { premium:true, ignCaerleon:false, bBase:true, bCidade:true, bEvento:false, evVal:'10', taxa:'', focoDia:10000, usarFoco:true, meta:'', mastery:0,
+  const DEF = { premium:true, ignCaerleon:false, bBase:true, bCidade:true, bCaerleon:false, bEvento:false, evVal:'10', taxa:'', focoDia:10000, usarFoco:true, meta:'', mastery:0,
     pbBase:18, pbCidade:15, pbFoco:59, taxPrem:4, taxNorm:8, orderFee:2.5, ajCompra:1, ajVenda:0, margem:10, stale:24, ignoreStale:false, tier:'3', ench:'0' };
 
   const $ = id => document.getElementById(id);
@@ -254,7 +255,7 @@
   // ---------- estado / persistência ----------
   function readC() {
     const n = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
-    return { premium:$('premium').checked, ignCaerleon:$('ignCaerleon').checked, bBase:$('bBase').checked, bCidade:$('bCidade').checked, bEvento:$('bEvento').checked, evVal:n('evVal') / 100,
+    return { premium:$('premium').checked, ignCaerleon:$('ignCaerleon').checked, bBase:$('bBase').checked, bCidade:$('bCidade').checked, bCaerleon:$('bCaerleon').checked, bEvento:$('bEvento').checked, evVal:n('evVal') / 100,
       taxa:n('taxa'), taxaSet:$('taxa').value !== '', focoDia:Math.min(30000, n('focoDia')), usarFoco:$('usarFoco').checked, meta:Math.max(0, Math.floor(n('meta'))),
       cidCompra:'auto', cidVenda:'auto', modoVenda:'order',   // a cidade e o modo são escolhidos em cada caixa (ingrediente / poção)
       mastery:Math.min(100, Math.max(0, n('mastery'))), pbBase:n('pbBase') / 100, pbCidade:n('pbCidade') / 100, pbFoco:n('pbFoco') / 100,
@@ -390,7 +391,7 @@
   }
 
   function evalPotion(rid, c) {
-    const r = S.recipes[rid], pb0 = (c.bBase ? c.pbBase : 0) + (c.bCidade ? c.pbCidade : 0) + (c.bEvento ? c.evVal : 0);
+    const r = S.recipes[rid], pb0 = (c.bBase ? c.pbBase : 0) + ((r.cat === 'food' ? c.bCaerleon : c.bCidade) ? c.pbCidade : 0) + (c.bEvento ? c.evVal : 0);
     const rrrN = pb0 / (1 + pb0), rrrF = (pb0 + c.pbFoco) / (1 + pb0 + c.pbFoco);
     const ings = r.r.map(([id, qty, ret0]) => {
       const ov = S.over[id] || {}, ret = ov.ret === undefined ? !!ret0 : !!ov.ret;
@@ -485,7 +486,7 @@
     const box = $('detail');
     if (!x) { box.innerHTML = '<div class="box note" style="margin-top:14px">' + T('Escolha uma poção na caixa acima para ver os ingredientes, escolher onde comprar cada um e onde vender.') + '</div>'; return; }
     const sale = x.sale, su = sale.use, foco = c.usarFoco, M = x.M, rr = foco ? x.rrrF : x.rrrN, old = a => a !== null && a !== undefined && a > c.stale;
-    let h = '<h2>' + icoH(x.rid, 'lg') + esc(nameOf(x.rid)) + ' <span class="badge">T' + tierOf(x.rid) + '.' + enchOf(x.rid) + '</span><span class="badge">' + T('{n} {u} por craft', { n:x.r.n, u:uw(x.rid, x.r.n === 1) }) + '</span></h2>';
+    let h = '<h2>' + icoH(x.rid, 'lg') + esc(nameOf(x.rid)) + ' <span class="badge">T' + tierOf(x.rid) + '.' + enchOf(x.rid) + '</span><span class="badge">' + T('{n} {u} por craft', { n:x.r.n, u:uw(x.rid, x.r.n === 1) }) + '</span></h2>' + (x.r.cat === 'food' ? '<div class="note" style="margin:-4px 0 8px">' + T('Álcool só tem bônus de cidade em Caerleon (+15%). Em Brecilien vale só o bônus base.') + '</div>' : '');
     let cards = '';
     if (foco) cards += st(T('Foco por craft'), fmt(x.focusCraft), T('base {b} · eficiência {e}', { b:fmt(x.r.fc), e:(Math.round(x.eff * 10) / 10).toLocaleString(I18N.locale()) }))
       + st(T('Crafts com o foco disponível'), x.crafts, x.crafts * x.r.n + ' ' + uw(x.rid));
