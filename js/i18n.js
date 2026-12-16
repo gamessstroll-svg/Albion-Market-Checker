@@ -40,7 +40,12 @@
  "Atualizar agora": "Refresh now",
  "Carregando catálogo…": "Loading catalog…",
  "Digite o nome de um item e clique nele na lista.": "Type an item name and click it in the list.",
- "<b>Pedido de venda</b> = menor preço anunciado (é o que você paga ao <i>comprar na hora</i>). <b>Pedido de compra</b> = maior ordem de compra aberta (é o que você recebe ao <i>vender na hora</i>). Verde = melhor preço entre as cidades listadas; vermelho = scan antigo. Os dados vêm de jogadores que usam o Albion Data Client, então a coluna <b>Idade</b> mostra o quão velho é cada preço.": "<b>Sell order</b> = lowest listed price (what you pay when you <i>buy instantly</i>). <b>Buy order</b> = highest open buy order (what you receive when you <i>sell instantly</i>). Green = best price among the listed cities; red = old scan. The data comes from players running the Albion Data Client, so the <b>Age</b> column shows how old each price is.",
+ "<b>Pedido de venda</b> = menor preço anunciado (é o que você paga ao <i>comprar na hora</i>). <b>Pedido de compra</b> = maior ordem de compra aberta (é o que você recebe ao <i>vender na hora</i>). <b>Liquidez diária</b> = média de unidades vendidas por dia nos últimos 7 dias, segundo o histórico dos jogadores. Vermelho = scan antigo. Os dados vêm de jogadores que usam o Albion Data Client, então a coluna <b>Idade</b> mostra o quão velho é cada preço.": "<b>Sell order</b> = lowest listed price (what you pay when you <i>buy instantly</i>). <b>Buy order</b> = highest open buy order (what you receive when you <i>sell instantly</i>). <b>Daily liquidity</b> = average units sold per day over the last 7 days, from the players' sales history. Red = old scan. The data comes from players running the Albion Data Client, so the <b>Age</b> column shows how old each price is.",
+ "Liquidez<br>diária": "Daily<br>liquidity",
+ "/dia": "/day",
+ "Média de 7 dias: {sum} vendidas · vendas em {days} dos 7 dias": "7-day average: {sum} sold · sales on {days} of the last 7 days",
+ "Sem dados de vendas": "No sales data",
+ "Sem vendas nos últimos 7 dias": "No sales in the last 7 days",
  "Remover": "Remove",
  "Limpar tudo": "Clear all",
  "Nenhum item encontrado.": "No items found.",
@@ -384,6 +389,7 @@
     t: t, lang: function () { return lang; }, locale: function () { return lang === 'pt' ? 'pt-BR' : 'en-US'; },
     server: function () { return server; }, serverKey: function () { return server; }, serverName: serverName,
     apiBase: function () { return 'https://' + SERVERS[server].host + '/api/v2/stats/prices/'; },
+    historyBase: function () { return 'https://' + SERVERS[server].host + '/api/v2/stats/history/'; },
     on: function (ev, fn) { listeners[ev].push(fn); }, setLang: setLang, setServer: setServer, apply: apply, missing: missing
   };
   mount();
