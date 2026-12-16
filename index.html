@@ -81,6 +81,16 @@
   .chip:has(input:checked) .dot::after { content:'✓'; }
   .chip:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
   .nav a { padding:2px 2px 3px; }
+
+  /* ===== tabela compacta + liquidez ===== */
+  .wrap:has(#results table) { width:fit-content; max-width:100%; }
+  .wrap table { width:auto; min-width:0; }
+  .wrap th, .wrap td { padding:7px 14px; }
+  td.liq { text-align:right; min-width:92px; }
+  td.liq.muted { color:var(--muted); }
+  td.liq b { font-weight:600; } td.liq small { color:var(--muted); font-size:11px; margin-left:3px; }
+  .lbar { display:block; width:46px; height:3px; border-radius:2px; background:var(--line); margin:3px 0 0 auto; overflow:hidden; }
+  .lbar i { display:block; height:100%; background:var(--accent); opacity:.6; }
 </style>
 </head>
 <body>
@@ -125,7 +135,8 @@
 <footer data-i18n>
   <b>Pedido de venda</b> = menor preço anunciado (é o que você paga ao <i>comprar na hora</i>).
   <b>Pedido de compra</b> = maior ordem de compra aberta (é o que você recebe ao <i>vender na hora</i>).
-  Verde = melhor preço entre as cidades listadas; vermelho = scan antigo. Os dados vêm de jogadores que usam o Albion Data Client,
+  <b>Liquidez diária</b> = média de unidades vendidas por dia nos últimos 7 dias, segundo o histórico dos jogadores.
+  Vermelho = scan antigo. Os dados vêm de jogadores que usam o Albion Data Client,
   então a coluna <b>Idade</b> mostra o quão velho é cada preço.
 </footer>
 
@@ -138,6 +149,7 @@
   const MAX_ITEMS = 40, MAX_URL = 3500, CACHE_MS = 120000;
 
   const $ = id => document.getElementById(id);
+  const FLIP = false;   // futuro: ligar para voltar a destacar o melhor preço e mostrar a diferença venda − compra
   const t = I18N.t, nm = it => I18N.lang() === 'pt' ? it.pt : it.en;
   // ícone oficial do item (já vem com moldura de tier e encantamento: T4_BAG@2 etc.)
   const ICON_URL = 'https://render.albiononline.com/v1/item/';
@@ -232,25 +244,26 @@
   }
 
   // ---------- API ----------
-  function chunkIds(ids, extraLen) {
+  function chunkIds(ids, extraLen, maxN) {
     const chunks = []; let cur = [], len = 0;
     ids.forEach(id => {
-      if (cur.length && len + id.length + 1 + extraLen > MAX_URL) { chunks.push(cur); cur = []; len = 0; }
+      if (cur.length && (len + id.length + 1 + extraLen > MAX_URL || (maxN && cur.length >= maxN))) { chunks.push(cur); cur = []; len = 0; }
       cur.push(id); len += id.length + 1;
     });
     if (cur.length) chunks.push(cur);
     return chunks;
   }
 
-  async function getJson(chunk, locs, q) {
+  async function getJson(chunk, locs, q, kind) {
+    const hist = kind === 'history', tail = hist ? '&time-scale=24' : '';
     if (!useProxy) {
       try {
-        const r = await fetch(I18N.apiBase() + chunk.join(',') + '?locations=' + locs + q);
+        const r = await fetch((hist ? I18N.historyBase() : I18N.apiBase()) + chunk.join(',') + '?locations=' + locs + q + tail);
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return await r.json();
       } catch (e) { useProxy = true; }   // CORS/rede: passa a usar o proxy da Vercel
     }
-    const r2 = await fetch(API_PROXY + '?server=' + I18N.serverKey() + '&items=' + encodeURIComponent(chunk.join(',')) + '&locations=' + locs + q);
+    const r2 = await fetch(API_PROXY + '?kind=' + (hist ? 'history' : 'prices') + '&server=' + I18N.serverKey() + '&items=' + encodeURIComponent(chunk.join(',')) + '&locations=' + locs + q);
     if (!r2.ok) throw new Error('proxy HTTP ' + r2.status);
     return await r2.json();
   }
@@ -271,6 +284,30 @@
     return out;
   }
 
+  // histórico de vendas (liquidez): média de unidades vendidas por dia nos últimos 7 dias
+  async function fetchHistory(ids, cities, quality) {
+    const key = 'H|' + I18N.serverKey() + '|' + ids.join(',') + '|' + cities.join(',') + '|' + quality;
+    const hit = cache.get(key);
+    if (hit && Date.now() - hit.t < CACHE_MS) return hit.data;
+    const locs = cities.map(encodeURIComponent).join(','), q = quality === 'all' ? '' : '&qualities=' + quality;
+    const chunks = chunkIds(ids, locs.length + q.length + 100, 15), out = [];
+    for (let i = 0; i < chunks.length; i += 3) {
+      const part = await Promise.all(chunks.slice(i, i + 3).map(c => getJson(c, locs, q, 'history')));
+      part.forEach(p => p.forEach(r => out.push(r)));
+    }
+    cache.set(key, { t: Date.now(), data: out });
+    return out;
+  }
+  function liqMap(records) {
+    const m = new Map(), from = Date.now() - 7 * 864e5;
+    records.forEach(rec => {
+      let sum = 0, days = 0, any = false;
+      (rec.data || []).forEach(p => { const d = parseDate(p.timestamp); if (!d) return; any = true; if (d.getTime() >= from) { sum += p.item_count; days++; } });
+      m.set(rec.item_id + '|' + rec.location + '|' + rec.quality, { avg: sum / 7, sum, days, any });
+    });
+    return m;
+  }
+
   // ---------- datas ----------
   function parseDate(s) {
     if (!s || String(s).indexOf('0001') === 0) return null;
@@ -283,6 +320,20 @@
   // ---------- tela ----------
   function setStatus(msg, err) { const s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
 
+  // célula de liquidez diária (discreta: número + barrinha fina)
+  function liqCell(liq, key, maxAvg) {
+    const c = document.createElement('td'); c.className = 'liq';
+    if (liq.state === 'loading') { c.classList.add('muted'); c.textContent = '…'; return c; }
+    const l = liq.map && liq.map.get(key);
+    if (!l) { c.classList.add('muted'); c.textContent = '—'; c.title = t('Sem dados de vendas'); return c; }
+    if (!l.sum) { c.classList.add('muted'); c.textContent = '0'; c.title = t('Sem vendas nos últimos 7 dias'); return c; }
+    const v = l.avg >= 10 ? Math.round(l.avg) : Math.round(l.avg * 10) / 10;
+    c.title = t('Média de 7 dias: {sum} vendidas · vendas em {days} dos 7 dias', { sum:l.sum.toLocaleString(I18N.locale()), days:l.days });
+    const b = document.createElement('b'); b.textContent = v.toLocaleString(I18N.locale()); const sm = document.createElement('small'); sm.textContent = t('/dia');
+    const bar = document.createElement('span'); bar.className = 'lbar'; const i = document.createElement('i'); i.style.width = Math.max(8, Math.round(l.avg / maxAvg * 100)) + '%'; bar.appendChild(i);
+    c.appendChild(b); c.appendChild(sm); c.appendChild(bar); return c;
+  }
+
   function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
 
   function render() {
@@ -293,7 +344,8 @@
     const byKey = new Map();
     records.forEach(r => byKey.set(r.item_id + '|' + r.city + '|' + r.quality, r));
     const table = document.createElement('table');
-    table.innerHTML = '<thead><tr><th>' + t('Cidade') + '</th><th>' + t('Qual.') + '</th><th>' + t('Pedido de venda<br>(menor anunciado)') + '</th><th>' + t('Idade') + '</th><th>' + t('Pedido de compra<br>(maior ordem)') + '</th><th>' + t('Idade') + '</th><th>' + t('Diferença<br>(venda − compra)') + '</th></tr></thead>';
+    const ncol = FLIP ? 8 : 7, liq = last.liq;
+    table.innerHTML = '<thead><tr><th>' + t('Cidade') + '</th><th>' + t('Qual.') + '</th><th>' + t('Pedido de venda<br>(menor anunciado)') + '</th><th>' + t('Idade') + '</th><th>' + t('Pedido de compra<br>(maior ordem)') + '</th><th>' + t('Idade') + '</th>' + (FLIP ? '<th>' + t('Diferença<br>(venda − compra)') + '</th>' : '') + '<th>' + t('Liquidez<br>diária') + '</th></tr></thead>';
     const tb = document.createElement('tbody');
     let shown = 0;
     sel.items.forEach(it => {
@@ -308,13 +360,14 @@
       }).filter(rows => rows.length);
       if (!rowsByQ.length) return;
       const head = document.createElement('tr'); head.className = 'item';
-      const hc = document.createElement('td'); hc.colSpan = 7;
+      const hc = document.createElement('td'); hc.colSpan = ncol;
       hc.appendChild(icon(it.id, 'lg')); hc.appendChild(document.createTextNode(nm(it))); const sm = document.createElement('small'); sm.textContent = 'T' + it.tier + '.' + it.ench + ' · ' + it.id; hc.appendChild(sm);
       head.appendChild(hc); tb.appendChild(head);
       rowsByQ.forEach(rows => {
         const withS = rows.filter(x => x.sell), withB = rows.filter(x => x.buy);
-        const minS = withS.length > 1 ? Math.min(...withS.map(x => x.sell)) : null;
-        const maxB = withB.length > 1 ? Math.max(...withB.map(x => x.buy)) : null;
+        const minS = FLIP && withS.length > 1 ? Math.min(...withS.map(x => x.sell)) : null;
+        const maxB = FLIP && withB.length > 1 ? Math.max(...withB.map(x => x.buy)) : null;
+        const maxAvg = Math.max(0, ...rows.map(x => { const l = liq.map && liq.map.get(it.id + '|' + x.c + '|' + x.qu); return l ? l.avg : 0; }));
         rows.forEach(x => {
           const tr = document.createElement('tr');
           tr.appendChild(td(x.c)); tr.appendChild(td(qualName(x.qu)));
@@ -322,7 +375,8 @@
           tr.appendChild(td(fmtAge(x.aS), 'age' + (x.aS !== null && x.aS > oldH ? ' old' : '')));
           tr.appendChild(td(x.buy ? fmt(x.buy) : '—', x.buy && x.buy === maxB ? 'best' : ''));
           tr.appendChild(td(fmtAge(x.aB), 'age' + (x.aB !== null && x.aB > oldH ? ' old' : '')));
-          tr.appendChild(td(x.sell && x.buy ? fmt(x.sell - x.buy) : '—'));
+          if (FLIP) tr.appendChild(td(x.sell && x.buy ? fmt(x.sell - x.buy) : '—'));
+          tr.appendChild(liqCell(liq, it.id + '|' + x.c + '|' + x.qu, maxAvg));
           tb.appendChild(tr); shown++;
         });
       });
@@ -330,6 +384,20 @@
     box.innerHTML = '';
     if (!shown) { box.innerHTML = '<div class="empty">' + t('Nenhum preço encontrado para esse filtro. Desmarque "Ocultar cidades sem preço" para ver as linhas vazias.') + '</div>'; return; }
     table.appendChild(tb); box.appendChild(table);
+  }
+
+  // busca o histórico só dos itens/cidades que apareceram com preço; não bloqueia a tabela
+  async function loadLiquidity(my, sel, records) {
+    const qf = $('qual').value, cities = new Set();
+    records.forEach(r => { if ((r.sell_price_min > 0 || r.buy_price_max > 0) && (qf === 'all' || +r.quality === +qf)) cities.add(r.city); });
+    const ids = sel.items.filter(it => records.some(r => r.item_id === it.id && (r.sell_price_min > 0 || r.buy_price_max > 0))).map(it => it.id);
+    if (!ids.length || !cities.size) { if (last && my === seq) { last.liq = { state:'done', map:new Map() }; render(); } return; }
+    try {
+      const hist = await fetchHistory(ids, Array.from(cities), qf);
+      if (my !== seq || !last) return;
+      last.liq = { state:'done', map:liqMap(hist) };
+    } catch (e) { if (my !== seq || !last) return; last.liq = { state:'done', map:new Map() }; }   // liquidez é secundária: sem erro na tela
+    render();
   }
 
   async function run(force) {
@@ -346,10 +414,11 @@
     try {
       const records = await fetchPrices(sel.items.map(i => i.id), cities, $('qual').value, force);
       if (my !== seq) return;
-      last = { sel, records, cities };
+      last = { sel, records, cities, liq:{ state:'loading', map:null } };
       render();
       const hh = new Date().toLocaleTimeString(I18N.locale(), { hour:'2-digit', minute:'2-digit' });
       setStatus(t('{n} item(ns) · consultado às {hh}', { n:sel.items.length, hh }) + (useProxy ? t(' · via proxy') : ''));
+      loadLiquidity(my, sel, records);
     } catch (e) {
       if (my !== seq) return;
       setStatus(t('Não consegui consultar a API de preços ({e}). Tente de novo em instantes.', { e:e.message }), true);
