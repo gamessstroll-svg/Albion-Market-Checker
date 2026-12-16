@@ -7,14 +7,16 @@ module.exports = async function handler(req, res) {
   const items = String(req.query.items || '');
   const locations = String(req.query.locations || '');
   const qualities = String(req.query.qualities || '');
+  const kind = String(req.query.kind || 'prices');
 
   if (!HOSTS[server]) return res.status(400).json({ error: 'server inválido' });
+  if (kind !== 'prices' && kind !== 'history') return res.status(400).json({ error: 'kind inválido' });
   if (!/^[A-Za-z0-9_@,]+$/.test(items) || items.split(',').length > 80) return res.status(400).json({ error: 'items inválido' });
   if (!/^[A-Za-z0-9 ,]+$/.test(locations)) return res.status(400).json({ error: 'locations inválido' });
   if (!/^[0-9,]*$/.test(qualities)) return res.status(400).json({ error: 'qualities inválido' });
 
   const locs = locations.split(',').map(encodeURIComponent).join(',');
-  const url = 'https://' + HOSTS[server] + '/api/v2/stats/prices/' + items + '?locations=' + locs + (qualities ? '&qualities=' + qualities : '');
+  const url = 'https://' + HOSTS[server] + '/api/v2/stats/' + kind + '/' + items + '?locations=' + locs + (qualities ? '&qualities=' + qualities : '') + (kind === 'history' ? '&time-scale=24' : '');
   try {
     const up = await fetch(url, { headers: { 'Accept-Encoding': 'gzip' } });
     if (!up.ok) return res.status(502).json({ error: 'AODP respondeu ' + up.status });
