@@ -463,5 +463,9 @@
   }).catch(() => setStatus(t('Não consegui carregar data/items.json. Abra o site por um servidor (não clicando no arquivo).'), true));
 })();
 </script>
+<script type="module">
+  import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@1/dist/index.js';
+  inject();
+</script>
 </body>
 </html>
