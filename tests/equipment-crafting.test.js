@@ -268,3 +268,52 @@ test('returnRate = PB/(1+PB) e bônus de categoria da cidade vem dos dados', () 
 test('familyKey remove o tier', () => {
   assert.equal(E.familyKey('T4_ARMOR_CLOTH_SET1'), 'ARMOR_CLOTH_SET1');
 });
+
+// ============ lote, venda líquida e nomes ============
+test('planLot: foco limitado pelo foco disponível (valor inteiro exibido por craft)', () => {
+  const base = { qty: 10, focusPerCraft: 856, costN: 1000, costF: 600, useFocus: true };
+  let r = E.planLot(Object.assign({ focusAvailable: 3000 }, base));      // 3000 / 856 = 3 crafts com foco
+  assert.equal(r.withFocus, 3); assert.equal(r.withoutFocus, 7); assert.equal(r.focusUsed, 3 * 856);
+  assert.equal(r.cost, 3 * 600 + 7 * 1000); assert.equal(r.avgCost, (3 * 600 + 7 * 1000) / 10);
+  assert.equal(r.focusMissing, 7 * 856);                                  // foco que falta para cobrir o lote todo
+  r = E.planLot(Object.assign({ focusAvailable: null }, base));          // sem limite
+  assert.equal(r.withFocus, 10); assert.equal(r.focusMissing, 0); assert.equal(r.cost, 6000);
+  r = E.planLot(Object.assign({ focusAvailable: 999999 }, base)); assert.equal(r.withFocus, 10);
+  r = E.planLot(Object.assign({ focusAvailable: 0 }, base)); assert.equal(r.withFocus, 0); assert.equal(r.cost, 10000);
+  r = E.planLot(Object.assign({ focusAvailable: 5000 }, base, { useFocus: false }));   // botão de foco desligado
+  assert.equal(r.withFocus, 0); assert.equal(r.focusUsed, 0); assert.equal(r.focusMissing, 0); assert.equal(r.cost, 10000);
+});
+
+test('planLot: quantidade mínima 1, foco 0 por craft e preço ausente', () => {
+  assert.equal(E.planLot({ qty: 0, focusPerCraft: 100, costN: 10, costF: 5, useFocus: false, focusAvailable: null }).qty, 1);
+  assert.equal(E.planLot({ qty: 4.9, focusPerCraft: 100, costN: 10, costF: 5, useFocus: true, focusAvailable: 250 }).qty, 4);
+  assert.equal(E.planLot({ qty: 3, focusPerCraft: 0, costN: 10, costF: 5, useFocus: true, focusAvailable: 0 }).withFocus, 3);
+  const r = E.planLot({ qty: 3, focusPerCraft: 100, costN: null, costF: null, useFocus: true, focusAvailable: null });
+  assert.equal(r.cost, null); assert.equal(r.avgCost, null);
+});
+
+test('netSale: imediata paga só imposto; pedido de venda paga imposto + taxa de ordem', () => {
+  const f = { salesTax: 0.04, orderFee: 0.025 };
+  assert.ok(near(E.netSale(1000, 'instant', f), 960, 1e-9));
+  assert.ok(near(E.netSale(1000, 'order', f), 935, 1e-9));
+  assert.ok(near(E.netSale(1000, 'instant', { salesTax: 0.08, orderFee: 0.025 }), 920, 1e-9));
+});
+
+test('deriveBaseName remove só o adjetivo de tier (PT sufixo, EN prefixo)', () => {
+  assert.equal(E.deriveBaseName(['Arco do Adepto', 'Arco do Perito', 'Arco do Ancião']), 'Arco');
+  assert.equal(E.deriveBaseName(['Robe de Erudito do Adepto', 'Robe de Erudito do Mestre']), 'Robe de Erudito');
+  assert.equal(E.deriveBaseName(["Adept's Bow", "Elder's Bow"]), 'Bow');
+  assert.equal(E.deriveBaseName(['Arco Longo do Adepto', 'Arco Longo do Ancião']), 'Arco Longo');
+  assert.equal(E.deriveBaseName(['Só Um Nome']), 'Só Um Nome');
+  assert.equal(E.deriveBaseName([undefined, 'X']), 'X');
+  assert.equal(E.deriveBaseName([]), '');
+});
+
+test('deriveBaseName nos dados reais: nenhum nó fica sem nome e o adjetivo de tier some', () => {
+  const items = readJson('data/items.json'), pt = {}; items.forEach(([id, a]) => { pt[id] = a; });
+  NODES.forEach(n => {
+    const name = E.deriveBaseName(E.tierVariantIds(n.itemForSprite).map(i => pt[i]));
+    assert.ok(name && name.length > 0, n.id);
+    assert.ok(!/(do|da) (Ancião|Adepto|Perito|Mestre|Iniciante|Grão-Mestre)$/.test(name), n.id + ' -> ' + name);
+  });
+});

@@ -162,7 +162,50 @@
     return 0;
   }
 
+  // ---------- lote, venda e nomes (lógica pura, usada pela interface) ----------
+  // Plano do lote: quantos crafts usam foco. focusAvailable === null significa sem limite.
+  // O jogo cobra o foco como número inteiro, então o limite usa o valor exibido (focusPerCraft).
+  function planLot(o) {
+    var qty = Math.max(1, Math.floor(o.qty || 1)), per = Math.max(0, o.focusPerCraft || 0), withF = 0;
+    if (o.useFocus) {
+      if (per === 0 || o.focusAvailable === null || o.focusAvailable === undefined) withF = qty;
+      else withF = Math.min(qty, Math.floor(Math.max(0, o.focusAvailable) / per));
+    }
+    var cost = (o.costN === null || o.costF === null) ? null : withF * o.costF + (qty - withF) * o.costN;
+    return { qty: qty, withFocus: withF, withoutFocus: qty - withF, focusUsed: withF * per,
+      focusMissing: o.useFocus ? (qty - withF) * per : 0, cost: cost, avgCost: cost === null ? null : cost / qty };
+  }
+  // Valor líquido da venda: imediata (aceita pedido de compra) paga só o imposto; pedido de venda paga imposto + taxa de ordem.
+  function netSale(price, mode, fees) { return price * (1 - fees.salesTax - (mode === 'order' ? fees.orderFee : 0)); }
+
+  // Nome-base de um nó: compara os nomes do mesmo item em vários tiers e remove só o trecho que muda (o adjetivo de tier).
+  // Ex. PT: 'Arco do Ancião' + 'Arco do Adepto' -> 'Arco'. Ex. EN: "Elder's Bow" + "Adept's Bow" -> 'Bow'.
+  var CONNECTORS = { 'do': 1, 'da': 1, 'dos': 1, 'das': 1, 'de': 1, 'of': 1 };
+  function deriveBaseName(names) {
+    var n = [], i; for (i = 0; i < names.length; i++) if (names[i]) n.push(names[i]);
+    if (!n.length) return '';
+    if (n.length < 2) return n[0];
+    var tok = n.map(function (x) { return x.split(/\s+/); }), min = Infinity, p = 0, s = 0;
+    tok.forEach(function (t) { if (t.length < min) min = t.length; });
+    function allAt(f) { var v = f(tok[0]), k; for (k = 1; k < tok.length; k++) if (f(tok[k]) !== v) return false; return true; }
+    while (p < min && allAt(function (t) { return t[p]; })) p++;
+    while (s < min - p && allAt(function (t) { return t[t.length - 1 - s]; })) s++;
+    if (p === 0 && s === 0) return n[0];
+    var w = tok[0].slice(0, p).concat(s ? tok[0].slice(tok[0].length - s) : []);
+    while (w.length > 1 && CONNECTORS[w[w.length - 1].toLowerCase()] && !s) w.pop();
+    return w.join(' ') || n[0];
+  }
+
+  // IDs do mesmo item em T4..T7 (tiers com nome genérico; o T8 pode ser um item único, como 'A Mão de Khor').
+  function tierVariantIds(spriteId) {
+    var p = parseItemId(spriteId), out = [], t;
+    if (!p) return [spriteId];
+    for (t = 4; t <= 7; t++) out.push('T' + t + '_' + p.base);
+    return out;
+  }
+
   return {
+    tierVariantIds: tierVariantIds, planLot: planLot, netSale: netSale, deriveBaseName: deriveBaseName,
     BONUS_FOCUS: BONUS_FOCUS, BONUS_QUALITY: BONUS_QUALITY, POINTS_PER_BONUS: POINTS_PER_BONUS, HALVING_POINTS: HALVING_POINTS,
     parseItemId: parseItemId, patternToRegExp: patternToRegExp, matchesPattern: matchesPattern,
     bonusToPoints: bonusToPoints, clampLevel: clampLevel, bonusApplies: bonusApplies,
