@@ -390,7 +390,8 @@
  "Não existe diário de fabricação deste tier.": "There is no crafting journal for this tier.",
  "A receita não tem materiais refinados: a fórmula não consegue calcular a fama.": "The recipe has no refined materials: the formula can't calculate the fame.",
  "Não há fama-base confirmada para este tier.": "There is no confirmed base fame for this tier.",
- "O multiplicador deste encantamento não foi confirmado.": "This enchantment's multiplier hasn't been confirmed."
+ "O multiplicador deste encantamento não foi confirmado.": "This enchantment's multiplier hasn't been confirmed.",
+ "O multiplicador do .4 está confirmado pela tabela do jogo só no T8; neste tier é uma extrapolação.": "The .4 multiplier is confirmed by the game's table only at T8; at this tier it is an extrapolation."
 };
   var missing = [], listeners = { lang: [], server: [] };
 

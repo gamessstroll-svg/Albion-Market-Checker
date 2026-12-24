@@ -47,9 +47,12 @@ Gerado por `tools/extract-crafting-journals.py` a partir do mesmo `items.xml` (b
 ### Fama de fabricação (motor em `js/equipment-crafting.js`)
 `fama = materiais refinados × fama-base do tier × multiplicador do encantamento`. Só `METALBAR`, `PLANKS`, `CLOTH` e `LEATHER` contam. Artefatos, tokens e demais insumos não contam; Premium e fama de estudo não preenchem diário.
 
-Pendências (não confirmadas, o sistema devolve "sem valor" em vez de inventar):
-- Encantamento .4: sem multiplicador confirmado (só .0 a .3).
-- T1 e T2: sem fama-base. T3 = 11,25 sai de um único teste no jogo (Robe de Erudito do Iniciante = 180) e é sinalizado na tela.
+Validação com a tabela de fama do jogo (T4 a T8, .0 a .3, e T8.4): a fórmula reproduz **todas** as combinações dos itens com diário que a tabela cobre (5.259 de 5.259) e a quantidade de refinados por tipo (32 em armas de duas mãos, 24 em uma mão, 16 em armadura e bolsa, 8 em capacete, bota, capa e mão secundária). Os testes automatizados usam essa tabela como referência.
+
+Pendências (não confirmadas; o sistema sinaliza ou devolve "sem valor" em vez de inventar):
+- Encantamento .4: o multiplicador x16 está confirmado só no T8 (T8.4 = 16 x T8.0). Em T4 a T7 é extrapolação, sinalizada na tela.
+- T1 e T2: sem fama-base. T3 = 11,25 sai de um único teste no jogo (Robe de Erudito do Iniciante = 180); a tabela começa no T4. É sinalizado na tela.
+- Ferramentas de coleta (`2H_TOOL_*`, 8 refinados) e mochilas de coletor não estão na tabela: a fórmula calcula, mas sem confirmação.
 - Se itens de tier maior preenchem diários de tier menor (o dump tem `mintier`): não modelado. O diário usado é sempre o do tier do item.
 - O atributo `value` de `craftitemfame` (ex.: 1200 no T4) não é usado; o significado não foi confirmado.
 - Hoje nenhum item com diário tem receita-base sem material refinado; se surgir, o motor devolve "sem valor" (`no-refined`) em vez de 0. Receitas com outros insumos além de refinados e artefatos (71 itens: `2H_SHAPESHIFTER*`, `BAG_INSIGHT`, `2H_TOOL*`) mostram aviso de que a fórmula pode divergir da fama real.

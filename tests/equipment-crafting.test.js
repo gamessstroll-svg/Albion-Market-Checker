@@ -348,15 +348,18 @@ test('Fama-base por tier (T4 a T8) com 16 materiais refinados', () => {
   });
 });
 
-test('Multiplicadores de encantamento: .1 x2, .2 x4, .3 x8; .4 não confirmado', () => {
+test('Multiplicadores de encantamento: .1 x2, .2 x4, .3 x8, .4 x16 (confirmado no T8 pela tabela)', () => {
   const base = fameOf('T4_ARMOR_CLOTH_SET1').fame;
   assert.equal(base, 360);
   assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 1).fame, base * 2);
   assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 2).fame, base * 4);
   assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 3).fame, base * 8);
-  const f4 = fameOf('T4_ARMOR_CLOTH_SET1', 4);
-  assert.equal(f4.fame, null); assert.equal(f4.reason, 'enchant-unsupported');   // não inventamos o x16
-  assert.equal(f4.refined, 16);
+  assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 3).extrapolated, false);
+  assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 4).fame, base * 16);
+  assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 4).extrapolated, true);                  // .4 fora do T8: extrapolação, sinalizada
+  assert.equal(fameOf('T8_ARMOR_CLOTH_SET1', 4).extrapolated, false);                 // T8.4 está na tabela
+  const it = itemById('T4_ARMOR_CLOTH_SET1'), rec = E.recipeOptions(it, 0)[0];
+  assert.equal(E.craftFame(it, 5, rec).fame, null); assert.equal(E.craftFame(it, 5, rec).reason, 'enchant-unsupported');   // nível inexistente
 });
 
 test('Tiers sem fama-base confirmada (T1 e T2) não inventam valor', () => {
@@ -393,7 +396,7 @@ test('Preenchimento exato, 1 unidade e fama por unidade acima da capacidade', ()
   assert.equal(p.fullJournals, 1); assert.equal(p.partial, false); assert.equal(p.remainderFame, 0); assert.equal(p.remainderPct, 0); assert.equal(p.unitsToComplete, 0);
   p = E.journalProgress(360, 1, 3600);
   assert.equal(p.fullJournals, 0); assert.equal(p.remainderPct, 10); assert.equal(p.unitsToComplete, 9);
-  p = E.journalProgress(178560, 1, 58590);                                            // 16 × 1395 × 8 > capacidade
+  p = E.journalProgress(178560, 1, 58590);                                            // T8.3 de armadura (confirmado na tabela do jogo)
   assert.equal(p.fullJournals, 3); assert.ok(near(p.pctPerUnit, 304.7619047619, 1e-6)); assert.equal(p.remainderFame, 178560 - 3 * 58590);
   p = E.journalProgress(180, 10, 1800); assert.equal(p.fullJournals, 1); assert.equal(p.partial, false);   // T3 do teste
   p = E.journalProgress(11.25 * 3, 3, 1800); assert.equal(p.fameTotal, 101.25); assert.equal(p.partial, true);   // sem erro de ponto flutuante
@@ -505,4 +508,45 @@ test('Cruzamento com o items.xml: a associação reproduz exatamente as listas v
     assert.ok(truth.length <= 1, item.id);
     assert.equal(E.journalFor(item, JOURNALS).code, truth[0] || null, item.id);
   });
+});
+
+// ============ tabela de fama do jogo (item × encantamento) ============
+// Valores copiados da tabela de fama por item enviada pelo usuário (colunas: 2H, 1H, armadura/bolsa, capacete/bota/capa/mão secundária).
+const FAME_TABLE = {
+  '4.0': [720, 540, 360, 180], '4.1': [1440, 1080, 720, 360], '4.2': [2880, 2160, 1440, 720], '4.3': [5760, 4320, 2880, 1440],
+  '5.0': [2880, 2160, 1440, 720], '5.1': [5760, 4320, 2880, 1440], '5.2': [11520, 8640, 5760, 2880], '5.3': [23040, 17280, 11520, 5760],
+  '6.0': [8640, 6480, 4320, 2160], '6.1': [17280, 12960, 8640, 4320], '6.2': [34560, 25920, 17280, 8640], '6.3': [69120, 51840, 34560, 17280],
+  '7.0': [20640, 15480, 10320, 5160], '7.1': [41280, 30960, 20640, 10320], '7.2': [82560, 61920, 41280, 20640], '7.3': [165120, 123840, 82560, 41280],
+  '8.0': [44640, 33480, 22320, 11160], '8.1': [89280, 66960, 44640, 22320], '8.2': [178560, 133920, 89280, 44640], '8.3': [357120, 267840, 178560, 89280], '8.4': [714240, 535680, 357120, 178560]
+};
+const tableKind = id => { const f = E.familyKey(id); if (/^2H_TOOL/.test(f)) return -1; return f.startsWith('2H_') ? 0 : f.startsWith('MAIN_') ? 1 : (f.startsWith('ARMOR_') || f.startsWith('BAG')) ? 2 : /^(HEAD_|SHOES_|CAPE|OFF_)/.test(f) ? 3 : -1; };
+
+test('Tabela do jogo: itens representativos de cada coluna batem em todas as 21 linhas', () => {
+  const reps = [['2H_BOW', 0], ['MAIN_SWORD', 1], ['ARMOR_PLATE_SET1', 2], ['BAG', 2], ['HEAD_PLATE_SET1', 3], ['SHOES_LEATHER_SET1', 3], ['CAPE', 3], ['OFF_SHIELD', 3]];
+  let cells = 0;
+  Object.keys(FAME_TABLE).forEach(k => {
+    const [t, n] = k.split('.').map(Number);
+    reps.forEach(([fam, col]) => { assert.equal(fameOf('T' + t + '_' + fam, n).fame, FAME_TABLE[k][col], 'T' + t + '.' + n + ' ' + fam); cells++; });
+  });
+  assert.equal(cells, 21 * 8);
+});
+
+test('Tabela do jogo: a fórmula reproduz todos os itens com diário que a tabela cobre', () => {
+  let cells = 0, tools = 0;
+  ALL.forEach(({ item }) => {
+    if (item.tier < 4 || !E.journalFor(item, JOURNALS).code) return;
+    const col = tableKind(item.id); if (col < 0) { tools++; return; }
+    E.availableEnchants(item).forEach(n => {
+      const row = FAME_TABLE[item.tier + '.' + n]; if (!row) return;                    // .4 fora do T8 não está na tabela
+      assert.equal(fameOf(item.id, n).fame, row[col], item.id + '@' + n); cells++;
+    });
+  });
+  assert.ok(cells > 5000, 'células comparadas: ' + cells);
+  assert.ok(tools > 0);                                                                // ferramentas/mochilas ficam fora da tabela
+});
+
+test('Quantidade de refinados por tipo é a da tabela: 32 (2H), 24 (1H), 16 (armadura/bolsa), 8 (pequenos)', () => {
+  const want = [32, 24, 16, 8], seen = {};
+  ALL.forEach(({ item }) => { if (item.tier < 4 || !E.journalFor(item, JOURNALS).code) return; const k = tableKind(item.id); if (k < 0) return; (seen[k] = seen[k] || new Set()).add(E.classifyResources(item.baseRecipe).refined); });
+  [0, 1, 2, 3].forEach(k => assert.ok(seen[k].has(want[k]) && [...seen[k]].every(v => v === want[k]), 'tipo ' + k + ': ' + [...seen[k]]));
 });

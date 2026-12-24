@@ -212,7 +212,8 @@
   var ARTIFACT_RE = /ARTEFACT/;
   var FAME_BASE = { 3: 11.25, 4: 22.5, 5: 90, 6: 270, 7: 645, 8: 1395 };
   var FAME_BASE_EMPIRICAL = { 3: true };               // T3 não está na tabela fornecida: 11,25 = 180 ÷ 16 tecidos (um teste no jogo)
-  var ENCHANT_FAME_MULT = { 0: 1, 1: 2, 2: 4, 3: 8 };    // .4 não foi confirmado: sem multiplicador
+  var ENCHANT_FAME_MULT = { 0: 1, 1: 2, 2: 4, 3: 8, 4: 16 };   // tabela do jogo: .1 a .3 em T4-T8; .4 só aparece no T8 (T8.4 = 16 × T8.0)
+  var ENCHANT4_CONFIRMED_TIER = 8;                              // nos outros tiers o x16 do .4 é extrapolação (o fator não depende do tier nas demais linhas)
 
   function classifyResources(recipe) {
     var out = { refined: 0, artifacts: 0, extras: [] }, i, r;
@@ -229,7 +230,7 @@
   function craftFame(item, enchant, recipe) {
     var c = classifyResources(recipe), base = FAME_BASE[item.tier], mult = ENCHANT_FAME_MULT[enchant || 0];
     var out = { fame: null, refined: c.refined, artifacts: c.artifacts, extras: c.extras, base: base === undefined ? null : base, mult: mult === undefined ? null : mult,
-      empirical: !!FAME_BASE_EMPIRICAL[item.tier], reason: null };
+      empirical: !!FAME_BASE_EMPIRICAL[item.tier], extrapolated: (enchant || 0) === 4 && item.tier !== ENCHANT4_CONFIRMED_TIER, reason: null };
     if (!c.refined) out.reason = 'no-refined';
     else if (base === undefined) out.reason = 'tier-unsupported';
     else if (mult === undefined) out.reason = 'enchant-unsupported';

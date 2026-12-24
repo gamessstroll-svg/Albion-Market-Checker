@@ -430,6 +430,7 @@
         + st(T('Fama do lote'), fmt(P.fameTotal), esc(T('{n} unidades', { n:P.qty })))
         + st(T('Diários completos'), String(P.fullJournals), P.partial ? esc(T('último diário: {p} ({f}) · faltam {m}', { p:pctP(P.remainderPct), f:fmt(P.remainderFame), m:fmt(P.missingFame) })) : esc(T('nenhum diário parcial'))) + '</div>';
       if (P.partial) b += '<div class="hint">' + esc(T('Faltam {u} unidades para completar o último diário.', { u:P.unitsToComplete })) + '</div>';
+      if (F.extrapolated) b += '<div class="alert">' + esc(T('O multiplicador do .4 está confirmado pela tabela do jogo só no T8; neste tier é uma extrapolação.')) + '</div>';
       if (F.empirical) b += '<div class="alert">' + esc(T('A fama-base deste tier vem de um único teste no jogo: confirme antes de confiar.')) + '</div>';
       if (F.extras.length) b += '<div class="alert">' + esc(T('A receita inclui itens que não são materiais refinados nem artefatos ({l}): a fórmula conta só refinados, então a fama real pode diferir.', { l:F.extras.slice(0, 3).map(nameOf).join(', ') })) + '</div>';
     }
