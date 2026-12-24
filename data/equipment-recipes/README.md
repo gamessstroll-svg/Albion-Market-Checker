@@ -32,3 +32,24 @@ Gerado em 2026-12-19 a partir do repositório público `ao-data/ao-bin-dumps`.
 - `achievements.xml` SHA: 4abeab2bc901600fe8f232f8fa8123a65691b830
 
 Os SHAs permitem identificar exatamente os arquivos de origem usados nesta extração.
+
+## Diários de fabricação (`data/crafting-journals.json`)
+Gerado por `tools/extract-crafting-journals.py` a partir do mesmo `items.xml` (blob SHA `9fc1dd8aed83cc1896924727e27a68041f43ee82`, idêntico ao da extração das receitas). Uso: `python3 tools/extract-crafting-journals.py /caminho/items.xml`. O script confere os 1.650 itens contra as listas `validitem` do jogo e aborta se a associação divergir em qualquer um.
+
+- `journals.<CÓDIGO>.capacity.<tier>`: `maxfame` de cada diário. Códigos: `WARRIOR` (Ferreiro), `HUNTER` (Flecheiro), `MAGE` (Imbuidor), `TOOLMAKER` (Funileiro). Não dobram sempre: T7 = 28.380 e T8 = 58.590.
+- `categoryToJournal`: associação global `craftingCategory` -> diário (30 categorias).
+- `familyOverrides`: exceções por família (ID sem o tier). `null` = o item não está na lista de nenhum diário.
+  - `offhand` não tem regra global: escudos = Ferreiro; livro, tomo, orbe, totem, incensário e caveira de demônio = Imbuidor; tocha, chifre, lâmpada, bengala de bobo e talismã = Flecheiro.
+  - Capas T6 sem categoria (`CAPE_*_KEEPER/MORGANA/UNDEAD`) = Funileiro.
+  - Sem diário (`null`): os 9 protótipos T8 (`*_PROTOTYPE`) e `2H_IRONGAUNTLETS_HELL` (categoria `dagger`, mas fora de todas as listas).
+- Os nomes dos diários vêm de `data/items.json` (`T{tier}_JOURNAL_{CÓDIGO}_EMPTY`); nada é traduzido à mão.
+
+### Fama de fabricação (motor em `js/equipment-crafting.js`)
+`fama = materiais refinados × fama-base do tier × multiplicador do encantamento`. Só `METALBAR`, `PLANKS`, `CLOTH` e `LEATHER` contam. Artefatos, tokens e demais insumos não contam; Premium e fama de estudo não preenchem diário.
+
+Pendências (não confirmadas, o sistema devolve "sem valor" em vez de inventar):
+- Encantamento .4: sem multiplicador confirmado (só .0 a .3).
+- T1 e T2: sem fama-base. T3 = 11,25 sai de um único teste no jogo (Robe de Erudito do Iniciante = 180) e é sinalizado na tela.
+- Se itens de tier maior preenchem diários de tier menor (o dump tem `mintier`): não modelado. O diário usado é sempre o do tier do item.
+- O atributo `value` de `craftitemfame` (ex.: 1200 no T4) não é usado; o significado não foi confirmado.
+- Hoje nenhum item com diário tem receita-base sem material refinado; se surgir, o motor devolve "sem valor" (`no-refined`) em vez de 0. Receitas com outros insumos além de refinados e artefatos (71 itens: `2H_SHAPESHIFTER*`, `BAG_INSIGHT`, `2H_TOOL*`) mostram aviso de que a fórmula pode divergir da fama real.

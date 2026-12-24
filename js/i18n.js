@@ -368,7 +368,29 @@
  "Todos os nós começam em 0 e são salvos automaticamente neste navegador. Passe o mouse sobre o nome para ver o ID do jogo; a busca aceita nome ou ID.": "All nodes start at 0 and are saved automatically in this browser. Hover a name to see the game ID; search accepts a name or an ID.",
  "O foco por craft vem da receita escolhida (tier e encantamento) e cai pela metade a cada 10.000 pontos de eficiência, somando todos os bônus de especialização cujos padrões casam com o item. O número inteiro de foco usa arredondamento para baixo: isso ainda precisa ser confirmado no jogo. Receitas alternativas são opções de fabricação, não ingredientes somados. Materiais com retorno 0 (como artefatos) não retornam. A taxa de estação é informada por você porque depende do valor do item, que não está nos dados extraídos. Cada craft rende 1 item. Na venda, a imediata aceita o maior pedido de compra (só imposto) e o pedido de venda paga imposto e taxa de ordem. Os preços não informam quantos itens cada local ainda compra: o lote inteiro pode não ser absorvido. Preços dependem de jogadores com o Albion Data Client: confira a idade de cada preço.": "Focus per craft comes from the chosen recipe (tier and enchantment) and is halved every 10,000 efficiency points, adding up every specialization bonus whose patterns match the item. The whole-number focus is rounded down: this still needs to be confirmed in the game. Alternative recipes are different ways to craft, not ingredients added together. Materials with return 0 (such as artifacts) are not returned. The station fee is entered by you because it depends on the item's value, which is not in the extracted data. Each craft yields 1 item. When selling, an instant sale takes the highest buy order (tax only) and a sell order pays tax and the order fee. Prices don't say how many items each location still buys: the whole batch may not be absorbed. Prices depend on players running the Albion Data Client: check the age of each price.",
  "sem limite": "no limit",
- "Gasta foco nos crafts, até o foco disponível": "Spends focus on the crafts, up to the available focus"
+ "Gasta foco nos crafts, até o foco disponível": "Spends focus on the crafts, up to the available focus",
+ "Diário de fabricação": "Crafting journal",
+ "Diário": "Journal",
+ "capacidade {c}": "capacity {c}",
+ "Fama por unidade": "Fame per unit",
+ "{n} refinados × {b} × {m}": "{n} refined × {b} × {m}",
+ "Preenchimento por unidade": "Fill per unit",
+ "de um diário T{t}": "of a T{t} journal",
+ "Fama do lote": "Batch fame",
+ "{n} unidades": "{n} units",
+ "Diários completos": "Full journals",
+ "último diário: {p} ({f}) · faltam {m}": "last journal: {p} ({f}) · {m} to go",
+ "nenhum diário parcial": "no partial journal",
+ "Faltam {u} unidades para completar o último diário.": "{u} more units to complete the last journal.",
+ "A fama-base deste tier vem de um único teste no jogo: confirme antes de confiar.": "This tier's base fame comes from a single in-game test: confirm it before relying on it.",
+ "A receita inclui itens que não são materiais refinados nem artefatos ({l}): a fórmula conta só refinados, então a fama real pode diferir.": "The recipe includes items that are neither refined materials nor artifacts ({l}): the formula counts only refined ones, so the real fame may differ.",
+ "Fama de fabricação sem Premium e sem estudo. Só materiais refinados contam; artefatos não.": "Crafting fame without Premium and without study. Only refined materials count; artifacts don't.",
+ "Este item não consta na lista de nenhum diário de fabricação nos dados do jogo.": "This item isn't on any crafting journal's list in the game data.",
+ "Este item não tem categoria de fabricação e não consta na lista de nenhum diário.": "This item has no crafting category and isn't on any journal's list.",
+ "Não existe diário de fabricação deste tier.": "There is no crafting journal for this tier.",
+ "A receita não tem materiais refinados: a fórmula não consegue calcular a fama.": "The recipe has no refined materials: the formula can't calculate the fame.",
+ "Não há fama-base confirmada para este tier.": "There is no confirmed base fame for this tier.",
+ "O multiplicador deste encantamento não foi confirmado.": "This enchantment's multiplier hasn't been confirmed."
 };
   var missing = [], listeners = { lang: [], server: [] };
 

@@ -317,3 +317,192 @@ test('deriveBaseName nos dados reais: nenhum nó fica sem nome e o adjetivo de t
     assert.ok(!/(do|da) (Ancião|Adepto|Perito|Mestre|Iniciante|Grão-Mestre)$/.test(name), n.id + ' -> ' + name);
   });
 });
+
+// ============ fama de fabricação e diários ============
+const JOURNALS = readJson('data/crafting-journals.json');
+const ITEM_NAMES = readJson('data/items.json');
+const itemById = id => { const f = ALL.find(x => x.item.id === id); return f && f.item; };
+const fameOf = (id, ench) => { const it = itemById(id); return E.craftFame(it, ench || 0, E.recipeOptions(it, ench || 0)[0]); };
+const jr = id => E.journalFor(itemById(id), JOURNALS);
+
+test('Referência do jogo: Robe Malévolo T4 = 16 tecidos -> 360 de fama (10% do diário T4 de 3.600)', () => {
+  const f = fameOf('T4_ARMOR_CLOTH_HELL'), j = jr('T4_ARMOR_CLOTH_HELL');
+  assert.equal(f.refined, 16); assert.equal(f.artifacts, 1);                // o artefato existe na receita e NÃO conta
+  assert.equal(f.fame, 360);
+  assert.equal(j.code, 'MAGE'); assert.equal(j.capacity, 3600);             // Diário de Imbuidor T4
+  assert.equal(E.journalProgress(f.fame, 1, j.capacity).pctPerUnit, 10);
+});
+
+test('Referência do jogo: Robe de Erudito do Iniciante T3 = 180 de fama por unidade', () => {
+  const f = fameOf('T3_ARMOR_CLOTH_SET1');
+  assert.equal(f.refined, 16); assert.equal(f.fame, 180);
+  assert.equal(f.empirical, true);                                           // base do T3 vem só deste teste, não da tabela
+  assert.equal(fameOf('T4_ARMOR_CLOTH_SET1').empirical, false);
+});
+
+test('Fama-base por tier (T4 a T8) com 16 materiais refinados', () => {
+  const expected = { 4: 22.5, 5: 90, 6: 270, 7: 645, 8: 1395 };
+  Object.keys(expected).forEach(t => {
+    const f = fameOf('T' + t + '_ARMOR_CLOTH_SET1');
+    assert.equal(f.refined, 16, 'T' + t); assert.equal(f.base, expected[t]); assert.equal(f.fame, 16 * expected[t]);
+  });
+});
+
+test('Multiplicadores de encantamento: .1 x2, .2 x4, .3 x8; .4 não confirmado', () => {
+  const base = fameOf('T4_ARMOR_CLOTH_SET1').fame;
+  assert.equal(base, 360);
+  assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 1).fame, base * 2);
+  assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 2).fame, base * 4);
+  assert.equal(fameOf('T4_ARMOR_CLOTH_SET1', 3).fame, base * 8);
+  const f4 = fameOf('T4_ARMOR_CLOTH_SET1', 4);
+  assert.equal(f4.fame, null); assert.equal(f4.reason, 'enchant-unsupported');   // não inventamos o x16
+  assert.equal(f4.refined, 16);
+});
+
+test('Tiers sem fama-base confirmada (T1 e T2) não inventam valor', () => {
+  const f = fameOf('T2_ARMOR_CLOTH_SET1');
+  assert.equal(f.fame, null); assert.equal(f.reason, 'tier-unsupported');
+});
+
+test('Artefatos, tokens e demais insumos não contam como material refinado', () => {
+  const rec = { resources: [{ id: 'T4_CLOTH', count: 16 }, { id: 'T4_ARTEFACT_ARMOR_CLOTH_HELL', count: 1 }, { id: 'T4_ARTEFACT_TOKEN_FAVOR_1', count: 1 },
+    { id: 'QUESTITEM_TOKEN_ROYAL_T4', count: 5 }, { id: 'T4_CAPE', count: 1 }, { id: 'T4_METALBAR_LEVEL2', count: 4 }] };
+  const c = E.classifyResources(rec);
+  assert.equal(c.refined, 20); assert.equal(c.artifacts, 2);                       // tecido + barra encantada; 2 artefatos
+  assert.deepEqual(c.extras, ['QUESTITEM_TOKEN_ROYAL_T4', 'T4_CAPE']);
+  const only = E.craftFame({ tier: 4 }, 0, { resources: [{ id: 'T4_ARTEFACT_X', count: 3 }, { id: 'T4_CAPE', count: 1 }] });
+  assert.equal(only.fame, null); assert.equal(only.reason, 'no-refined');             // nunca devolve 0 inventado
+});
+
+test('Premium e fama de estudo não entram: a função não aceita nenhum parâmetro para isso', () => {
+  assert.equal(E.craftFame.length, 3);                                               // (item, encantamento, receita)
+  const it = itemById('T4_ARMOR_CLOTH_SET1'), rec = E.recipeOptions(it, 0)[0];
+  assert.equal(E.craftFame(it, 0, rec, { premium: true, study: true }).fame, E.craftFame(it, 0, rec).fame);
+  assert.equal(E.journalProgress.length, 3);
+});
+
+test('Preenchimento de vários diários: 25 robes T4 = 9.000 de fama = 2 diários + 50%', () => {
+  const p = E.journalProgress(360, 25, 3600);
+  assert.equal(p.fameTotal, 9000); assert.equal(p.fullJournals, 2); assert.equal(p.partial, true);
+  assert.equal(p.remainderFame, 1800); assert.equal(p.remainderPct, 50);
+  assert.equal(p.missingFame, 1800); assert.equal(p.unitsToComplete, 5);
+});
+
+test('Preenchimento exato, 1 unidade e fama por unidade acima da capacidade', () => {
+  let p = E.journalProgress(360, 10, 3600);
+  assert.equal(p.fullJournals, 1); assert.equal(p.partial, false); assert.equal(p.remainderFame, 0); assert.equal(p.remainderPct, 0); assert.equal(p.unitsToComplete, 0);
+  p = E.journalProgress(360, 1, 3600);
+  assert.equal(p.fullJournals, 0); assert.equal(p.remainderPct, 10); assert.equal(p.unitsToComplete, 9);
+  p = E.journalProgress(178560, 1, 58590);                                            // 16 × 1395 × 8 > capacidade
+  assert.equal(p.fullJournals, 3); assert.ok(near(p.pctPerUnit, 304.7619047619, 1e-6)); assert.equal(p.remainderFame, 178560 - 3 * 58590);
+  p = E.journalProgress(180, 10, 1800); assert.equal(p.fullJournals, 1); assert.equal(p.partial, false);   // T3 do teste
+  p = E.journalProgress(11.25 * 3, 3, 1800); assert.equal(p.fameTotal, 101.25); assert.equal(p.partial, true);   // sem erro de ponto flutuante
+  assert.equal(E.journalProgress(360, 0, 3600).qty, 1);
+});
+
+// ---- associação equipamento -> diário ----
+test('Capacidades dos diários por tier: não dobram sempre (T7 = 28.380 e T8 = 58.590)', () => {
+  const want = { 2: 900, 3: 1800, 4: 3600, 5: 7200, 6: 14400, 7: 28380, 8: 58590 };
+  ['WARRIOR', 'HUNTER', 'MAGE', 'TOOLMAKER'].forEach(c => assert.deepEqual(JOURNALS.journals[c].capacity, Object.fromEntries(Object.entries(want).map(([k, v]) => [k, v]))));
+  assert.deepEqual(Object.keys(JOURNALS.journals).sort(), ['HUNTER', 'MAGE', 'TOOLMAKER', 'WARRIOR']);   // só as 4 categorias de fabricação
+});
+
+test('Associação: um item representativo de cada diário', () => {
+  assert.equal(jr('T4_MAIN_SWORD').code, 'WARRIOR');          // Ferreiro
+  assert.equal(jr('T4_ARMOR_PLATE_SET1').code, 'WARRIOR');
+  assert.equal(jr('T4_2H_CROSSBOW').code, 'WARRIOR');         // besta é do Ferreiro, não do Flecheiro
+  assert.equal(jr('T4_2H_BOW').code, 'HUNTER');               // Flecheiro
+  assert.equal(jr('T4_ARMOR_LEATHER_SET1').code, 'HUNTER');
+  assert.equal(jr('T4_2H_NATURESTAFF').code, 'HUNTER');       // cajado da natureza é do Flecheiro
+  assert.equal(jr('T4_ARMOR_CLOTH_HELL').code, 'MAGE');       // Imbuidor (confirmado no jogo)
+  assert.equal(jr('T4_2H_FIRESTAFF').code, 'MAGE');
+  assert.equal(jr('T4_BAG').code, 'TOOLMAKER');               // Funileiro
+  assert.equal(jr('T4_CAPE').code, 'TOOLMAKER');
+  assert.equal(jr('T4_2H_TOOL_PICK').code, 'TOOLMAKER');
+  assert.equal(jr('T4_HEAD_GATHERER_FIBER').code, 'TOOLMAKER');
+});
+
+test('Associação: a categoria não é a especialização (cristal, avaloniano e artefatos seguem a bancada)', () => {
+  assert.equal(jr('T6_2H_ARCANESTAFF_CRYSTAL').code, 'MAGE');
+  assert.ok(itemById('T6_MAIN_SWORD_CRYSTAL')); assert.equal(jr('T6_MAIN_SWORD_CRYSTAL').code, 'WARRIOR');
+  assert.equal(jr('T6_2H_BOW_CRYSTAL').code, 'HUNTER');
+  assert.equal(jr('T6_ARMOR_PLATE_UNDEAD').code, 'WARRIOR');
+});
+
+test('Mãos secundárias se dividem por família: escudo = Ferreiro, tomo/orbe = Imbuidor, tocha/chifre = Flecheiro', () => {
+  assert.equal(jr('T4_OFF_SHIELD').code, 'WARRIOR');
+  assert.equal(jr('T4_OFF_TOWERSHIELD_UNDEAD').code, 'WARRIOR');
+  assert.equal(jr('T4_OFF_BOOK').code, 'MAGE');
+  assert.equal(jr('T4_OFF_ORB_MORGANA').code, 'MAGE');
+  assert.equal(jr('T4_OFF_TORCH').code, 'HUNTER');
+  assert.equal(jr('T4_OFF_HORN_KEEPER').code, 'HUNTER');
+  assert.equal(JOURNALS.categoryToJournal.offhand, undefined);               // não existe regra global para offhand
+  ALL.filter(x => x.item.craftingCategory === 'offhand' && x.item.tier >= 2).forEach(x => {
+    assert.ok(jr(x.item.id).code, 'offhand sem diário: ' + x.item.id);
+  });
+});
+
+test('Itens sem diário correspondente', () => {
+  assert.deepEqual(jr('T8_ARMOR_CLOTH_PROTOTYPE'), { code: null, tier: 8, capacity: null, reason: 'not-listed' });
+  assert.equal(jr('T6_2H_IRONGAUNTLETS_HELL').reason, 'not-listed');          // categoria dagger, mas fora de todas as listas
+  assert.equal(jr('T1_MAIN_SWORD').code, null);                              // T1: não existe diário
+  assert.equal(jr('T4_ARMOR_CLOTH_ROYAL').code, null); assert.equal(jr('T4_ARMOR_CLOTH_ROYAL').reason, 'no-rule');   // sem categoria
+  assert.equal(jr('T4_CAPEITEM_FW_BRIDGEWATCH').code, null);                  // capa de facção: sem categoria e fora das listas
+  assert.equal(E.journalFor({ id: 'T4_X', tier: 4, craftingCategory: null }, JOURNALS).reason, 'no-rule');
+});
+
+test('Capas T6 sem categoria estão na lista do Funileiro (exceção por família, vinda dos dados)', () => {
+  const it = itemById('T6_CAPE_CLOTH_KEEPER');
+  assert.equal(it.craftingCategory, null);
+  assert.equal(jr('T6_CAPE_CLOTH_KEEPER').code, 'TOOLMAKER'); assert.equal(jr('T6_CAPE_CLOTH_KEEPER').capacity, 14400);
+});
+
+test('Item encantado usa o mesmo diário e o mesmo tier do item base', () => {
+  const it = itemById('T5_ARMOR_PLATE_SET1');
+  [0, 1, 2, 3].forEach(n => assert.equal(E.journalFor(it, JOURNALS).capacity, 7200));
+  assert.equal(E.journalFor(it, JOURNALS).code, 'WARRIOR');
+});
+
+test('Dados dos diários: toda família de exceção existe nas receitas e toda categoria mapeada é usada', () => {
+  const fams = new Set(ALL.map(x => E.familyKey(x.item.id))), cats = new Set(ALL.map(x => x.item.craftingCategory));
+  Object.keys(JOURNALS.familyOverrides).forEach(f => assert.ok(fams.has(f), 'família inexistente: ' + f));
+  Object.keys(JOURNALS.categoryToJournal).forEach(c => assert.ok(cats.has(c), 'categoria inexistente: ' + c));
+  Object.values(JOURNALS.categoryToJournal).concat(Object.values(JOURNALS.familyOverrides).filter(Boolean)).forEach(c => assert.ok(JOURNALS.journals[c], c));
+});
+
+test('Todos os 1.650 itens: o diário resolve de forma determinística e a fama tem valor ou motivo', () => {
+  let withJournal = 0, withFame = 0;
+  ALL.forEach(({ item }) => {
+    const j = E.journalFor(item, JOURNALS);
+    assert.ok(j.code === null ? !!j.reason : j.capacity > 0, item.id);
+    if (!j.code) return;
+    withJournal++;
+    E.availableEnchants(item).forEach(n => E.recipeOptions(item, n).forEach(rec => {
+      const f = E.craftFame(item, n, rec);
+      assert.ok((f.fame === null) === !!f.reason, item.id + '@' + n);
+      if (f.fame !== null) { withFame++; assert.ok(f.fame > 0); }
+    }));
+  });
+  assert.ok(withJournal > 1000 && withFame > 1000, withJournal + ' / ' + withFame);
+});
+
+test('Nomes oficiais dos diários existem em items.json para todo tier com capacidade (sem traduzir nada à mão)', () => {
+  const names = new Set(ITEM_NAMES.map(x => x[0]));
+  Object.keys(JOURNALS.journals).forEach(c => Object.keys(JOURNALS.journals[c].capacity).forEach(t => assert.ok(names.has('T' + t + '_JOURNAL_' + c + '_EMPTY'), t + c)));
+});
+
+// Verificação cruzada com o items.xml do jogo (rodar com AO_ITEMS_XML=/caminho/items.xml). Pulado quando o arquivo não existe.
+test('Cruzamento com o items.xml: a associação reproduz exatamente as listas validitem do jogo', { skip: !process.env.AO_ITEMS_XML }, () => {
+  const xml = fs.readFileSync(process.env.AO_ITEMS_XML, 'utf8'), valid = {}, cap = {};
+  (xml.match(/<journalitem\b[\s\S]*?<\/journalitem>/g) || []).forEach(b => {
+    const m = /uniquename="T(\d)_JOURNAL_(WARRIOR|HUNTER|MAGE|TOOLMAKER)"/.exec(b); if (!m) return;
+    valid[m[2] + m[1]] = new Set((b.match(/<validitem id="([^"]+)"/g) || []).map(x => /id="([^"]+)"/.exec(x)[1]));
+    cap[m[2] + m[1]] = +/maxfame="(\d+)"/.exec(b)[1];
+  });
+  Object.keys(cap).forEach(k => assert.equal(JOURNALS.journals[k.replace(/\d$/, '')].capacity[k.slice(-1)], cap[k], 'capacidade ' + k));
+  ALL.forEach(({ item }) => {
+    const truth = ['WARRIOR', 'HUNTER', 'MAGE', 'TOOLMAKER'].filter(c => valid[c + item.tier] && valid[c + item.tier].has(item.id));
+    assert.ok(truth.length <= 1, item.id);
+    assert.equal(E.journalFor(item, JOURNALS).code, truth[0] || null, item.id);
+  });
+});

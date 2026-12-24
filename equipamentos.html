@@ -185,7 +185,7 @@
   const ICON_URL = 'https://render.albiononline.com/v1/item/';
 
   const S = { nodes:[], nodeById:{}, levels:{}, tree:[], index:null, groups:{}, byId:{}, fam:{}, plist:[], names:{}, namesEn:{}, cities:[],
-    sel:null, over:{}, prices:{}, out:{}, ready:false, open:{}, view:'calc' };
+    sel:null, over:{}, prices:{}, out:{}, journals:null, ready:false, open:{}, view:'calc' };
   let useProxy = false, seq = 0, sugItems = [], sugAct = -1;
   const cache = new Map(), groupP = {};
 
@@ -378,8 +378,10 @@
     ings.forEach(i => { if (!i.ev.use) return; const u = i.ev.use.unit * i.qty; gross += u; costN += u * (i.ret ? 1 - rrrN : 1); costF += u * (i.ret ? 1 - rrrF : 1); });
     const ok = !missing.length;
     const cN = ok ? costN + c.taxaEstacao : null, cF = ok ? costF + c.taxaEstacao : null;
+    const fame = EC.craftFame(item, ench, rec), journal = S.journals ? EC.journalFor(item, S.journals) : null;
     const lot = EC.planLot({ qty:c.qtd, focusPerCraft:fc.displayed, focusAvailable:c.focoDisp, useFocus:c.usarFoco, costN:cN, costF:cF });
-    return { item, ench, opts, alt, rec, itemId, group:e.group, fc, ql, loc, base, catB, pb, rrrN, rrrF, ings, missing, ok, gross, costN:cN, costF:cF, lot, sales:evalSales(itemId, lot.avgCost, c) };
+    return { item, ench, opts, alt, rec, itemId, group:e.group, fc, ql, loc, base, catB, pb, rrrN, rrrF, ings, missing, ok, gross, costN:cN, costF:cF, lot, sales:evalSales(itemId, lot.avgCost, c),
+      fame, journal, jprog:journal && journal.code && fame.fame !== null ? EC.journalProgress(fame.fame, lot.qty, journal.capacity) : null };
   }
   // Venda do item produzido: por local, venda imediata (maior pedido de compra, só imposto) e pedido de venda (imposto + taxa de ordem).
   // O Black Market só compra (pedidos de compra), então não tem pedido de venda. Lucro = líquido - custo médio por craft do lote.
@@ -404,6 +406,34 @@
   function altLabel(opts, i) {
     const sets = opts.map(o => o.resources.map(r => EC.resourceItemId(r))), mine = sets[i].filter(id => sets.every((s, k) => k === i || s.indexOf(id) < 0));
     return T('Alternativa {n}', { n:i + 1 }) + (mine.length ? ' · ' + mine.map(nameOf).join(', ') : '');
+  }
+
+  // ---------- diário de fabricação ----------
+  // nome oficial do diário no idioma atual (items.json), sem o sufixo "(Vazio)" / "(Empty)"
+  const journalName = (code, tier) => nameOf('T' + tier + '_JOURNAL_' + code + '_EMPTY').replace(/\s*\([^)]*\)\s*$/, '');
+  const fmtN = n => n.toLocaleString(I18N.locale(), { maximumFractionDigits:2 });
+  const pctP = v => fmtN(v) + '%';                                   // v já está em porcentagem
+  function journalBox(x) {
+    const jn = x.journal, F = x.fame, P = x.jprog;
+    let b = '<div class="box"><div class="sec">' + esc(T('Diário de fabricação')) + '</div>';
+    if (!jn.code) {
+      const why = { 'not-listed':'Este item não consta na lista de nenhum diário de fabricação nos dados do jogo.', 'no-rule':'Este item não tem categoria de fabricação e não consta na lista de nenhum diário.', 'no-capacity':'Não existe diário de fabricação deste tier.' }[jn.reason];
+      return b + '<div class="note">' + esc(T(why)) + '</div></div>';
+    }
+    const why2 = { 'no-refined':'A receita não tem materiais refinados: a fórmula não consegue calcular a fama.', 'tier-unsupported':'Não há fama-base confirmada para este tier.', 'enchant-unsupported':'O multiplicador deste encantamento não foi confirmado.' };
+    b += '<div class="stats">' + st(T('Diário'), journalName(jn.code, jn.tier), esc(T('capacidade {c}', { c:fmt(jn.capacity) })) + ' · T' + jn.tier);
+    if (F.fame === null) {
+      b += st(T('Fama por unidade'), '—', '&nbsp;') + '</div><div class="alert">' + esc(T(why2[F.reason])) + '</div>';
+    } else {
+      b += st(T('Fama por unidade'), fmtN(F.fame), esc(T('{n} refinados × {b} × {m}', { n:F.refined, b:fmtN(F.base), m:'×' + F.mult })))
+        + st(T('Preenchimento por unidade'), pctP(P.pctPerUnit), esc(T('de um diário T{t}', { t:jn.tier })))
+        + st(T('Fama do lote'), fmt(P.fameTotal), esc(T('{n} unidades', { n:P.qty })))
+        + st(T('Diários completos'), String(P.fullJournals), P.partial ? esc(T('último diário: {p} ({f}) · faltam {m}', { p:pctP(P.remainderPct), f:fmt(P.remainderFame), m:fmt(P.missingFame) })) : esc(T('nenhum diário parcial'))) + '</div>';
+      if (P.partial) b += '<div class="hint">' + esc(T('Faltam {u} unidades para completar o último diário.', { u:P.unitsToComplete })) + '</div>';
+      if (F.empirical) b += '<div class="alert">' + esc(T('A fama-base deste tier vem de um único teste no jogo: confirme antes de confiar.')) + '</div>';
+      if (F.extras.length) b += '<div class="alert">' + esc(T('A receita inclui itens que não são materiais refinados nem artefatos ({l}): a fórmula conta só refinados, então a fama real pode diferir.', { l:F.extras.slice(0, 3).map(nameOf).join(', ') })) + '</div>';
+    }
+    return b + '<div class="hint">' + esc(T('Fama de fabricação sem Premium e sem estudo. Só materiais refinados contam; artefatos não.')) + '</div></div>';
   }
 
   // ---------- tela: calculadora ----------
@@ -455,6 +485,7 @@
     SA.rows.forEach(r => { h += '<tr class="' + (SA.bestCity && r.city === SA.bestCity.city ? 'best' : '') + '"><td>' + esc(r.bm ? 'Black Market' : cityLabel(r.city)) + (SA.bestCity && r.city === SA.bestCity.city ? ' <span class="badge">' + esc(T('melhor cidade')) + '</span>' : '') + '</td>' + (r.best || !r.bm ? tdP(r.inst) + tdP(r.ord) : '<td colspan="4" class="muted" style="text-align:left">' + esc(T('sem preço de venda')) + '</td>') + '</tr>'; });
     h += '</tbody></table></div><div class="hint">' + esc(T('Líquido: imediata paga {t}; pedido de venda paga {t} + {o} de taxa de ordem. O lucro usa o custo médio por craft do lote.', { t:pct(SA.fees.salesTax), o:pct(SA.fees.orderFee) })) + '</div>'
       + '<div class="alert">' + esc(T('Os dados de preço não informam quantos itens cada local ainda compra: o lote inteiro pode não ser absorvido, principalmente no Black Market.')) + '</div></div>';
+    if (x.journal) h += journalBox(x);
     // local
     let li = '';
     if (!it.craftingCategory) li = T('Este item não tem categoria de fabricação nos dados: nenhuma cidade dá bônus de categoria.');
@@ -633,9 +664,9 @@
   async function init() {
     initUI(); setStatus(T('Carregando dados…'));
     try {
-      const [items, index, spec, mods] = await Promise.all([getData('data/items.json'), getData('data/equipment-recipes/index.json'), getData('data/crafting-specializations.json'), getData('data/crafting-modifiers.json')]);
+      const [items, index, spec, mods, journals] = await Promise.all([getData('data/items.json'), getData('data/equipment-recipes/index.json'), getData('data/crafting-specializations.json'), getData('data/crafting-modifiers.json'), getData('data/crafting-journals.json').catch(() => null)]);
       items.forEach(([id, pt, en]) => { S.names[id] = pt; S.namesEn[id] = en || pt; });
-      S.index = index; S.nodes = spec.nodes; S.nodes.forEach(n => { S.nodeById[n.id] = n; });
+      S.index = index; S.journals = journals; S.nodes = spec.nodes; S.nodes.forEach(n => { S.nodeById[n.id] = n; });
       S.cities = mods.locations.filter(l => l.type === 'city');
       buildTree(); loadProfile(); buildLocalSelect(S.localPref);
       S.ready = true;

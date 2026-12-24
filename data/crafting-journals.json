@@ -1,0 +1,133 @@
+{
+ "schemaVersion": 1,
+ "source": {
+  "repository": "ao-data/ao-bin-dumps",
+  "file": "items.xml",
+  "gitBlobSha": "9fc1dd8aed83cc1896924727e27a68041f43ee82",
+  "generatedBy": "tools/extract-crafting-journals.py"
+ },
+ "journals": {
+  "WARRIOR": {
+   "capacity": {
+    "2": 900,
+    "3": 1800,
+    "4": 3600,
+    "5": 7200,
+    "6": 14400,
+    "7": 28380,
+    "8": 58590
+   }
+  },
+  "HUNTER": {
+   "capacity": {
+    "2": 900,
+    "3": 1800,
+    "4": 3600,
+    "5": 7200,
+    "6": 14400,
+    "7": 28380,
+    "8": 58590
+   }
+  },
+  "MAGE": {
+   "capacity": {
+    "2": 900,
+    "3": 1800,
+    "4": 3600,
+    "5": 7200,
+    "6": 14400,
+    "7": 28380,
+    "8": 58590
+   }
+  },
+  "TOOLMAKER": {
+   "capacity": {
+    "2": 900,
+    "3": 1800,
+    "4": 3600,
+    "5": 7200,
+    "6": 14400,
+    "7": 28380,
+    "8": 58590
+   }
+  }
+ },
+ "categoryToJournal": {
+  "arcanestaff": "MAGE",
+  "axe": "WARRIOR",
+  "bag": "TOOLMAKER",
+  "bow": "HUNTER",
+  "cape": "TOOLMAKER",
+  "cloth_armor": "MAGE",
+  "cloth_helmet": "MAGE",
+  "cloth_shoes": "MAGE",
+  "crossbow": "WARRIOR",
+  "cursestaff": "MAGE",
+  "dagger": "HUNTER",
+  "firestaff": "MAGE",
+  "froststaff": "MAGE",
+  "gatherergear": "TOOLMAKER",
+  "hammer": "WARRIOR",
+  "holystaff": "MAGE",
+  "knuckles": "WARRIOR",
+  "leather_armor": "HUNTER",
+  "leather_helmet": "HUNTER",
+  "leather_shoes": "HUNTER",
+  "mace": "WARRIOR",
+  "naturestaff": "HUNTER",
+  "plate_armor": "WARRIOR",
+  "plate_helmet": "WARRIOR",
+  "plate_shoes": "WARRIOR",
+  "quarterstaff": "HUNTER",
+  "shapeshifterstaff": "HUNTER",
+  "spear": "HUNTER",
+  "sword": "WARRIOR",
+  "tools": "TOOLMAKER"
+ },
+ "familyOverrides": {
+  "2H_IRONGAUNTLETS_HELL": null,
+  "ARMOR_CLOTH_PROTOTYPE": null,
+  "ARMOR_LEATHER_PROTOTYPE": null,
+  "ARMOR_PLATE_PROTOTYPE": null,
+  "CAPE_CLOTH_KEEPER": "TOOLMAKER",
+  "CAPE_CLOTH_MORGANA": "TOOLMAKER",
+  "CAPE_CLOTH_UNDEAD": "TOOLMAKER",
+  "CAPE_LEATHER_KEEPER": "TOOLMAKER",
+  "CAPE_LEATHER_MORGANA": "TOOLMAKER",
+  "CAPE_LEATHER_UNDEAD": "TOOLMAKER",
+  "CAPE_PLATE_KEEPER": "TOOLMAKER",
+  "CAPE_PLATE_MORGANA": "TOOLMAKER",
+  "CAPE_PLATE_UNDEAD": "TOOLMAKER",
+  "HEAD_CLOTH_PROTOTYPE": null,
+  "HEAD_LEATHER_PROTOTYPE": null,
+  "HEAD_PLATE_PROTOTYPE": null,
+  "OFF_BOOK": "MAGE",
+  "OFF_CENSER_AVALON": "MAGE",
+  "OFF_DEMONSKULL_HELL": "MAGE",
+  "OFF_HORN_KEEPER": "HUNTER",
+  "OFF_JESTERCANE_HELL": "HUNTER",
+  "OFF_LAMP_UNDEAD": "HUNTER",
+  "OFF_ORB_MORGANA": "MAGE",
+  "OFF_SHIELD": "WARRIOR",
+  "OFF_SHIELD_AVALON": "WARRIOR",
+  "OFF_SHIELD_CRYSTAL": "WARRIOR",
+  "OFF_SHIELD_HELL": "WARRIOR",
+  "OFF_SPIKEDSHIELD_MORGANA": "WARRIOR",
+  "OFF_TALISMAN_AVALON": "HUNTER",
+  "OFF_TOME_CRYSTAL": "MAGE",
+  "OFF_TORCH": "HUNTER",
+  "OFF_TORCH_CRYSTAL": "HUNTER",
+  "OFF_TOTEM_KEEPER": "MAGE",
+  "OFF_TOWERSHIELD_UNDEAD": "WARRIOR",
+  "SHOES_CLOTH_PROTOTYPE": null,
+  "SHOES_LEATHER_PROTOTYPE": null,
+  "SHOES_PLATE_PROTOTYPE": null
+ },
+ "notes": [
+  "Capacidade = maxfame de cada diário no items.xml. Os valores NÃO dobram sempre: T7 = 28380 e T8 = 58590.",
+  "Associação: familyOverrides (por família, sem o prefixo de tier) tem prioridade; depois categoryToJournal pela craftingCategory.",
+  "A categoria offhand se divide entre diários e não tem regra global: toda família de mão secundária está em familyOverrides.",
+  "Valor null em familyOverrides = o item não consta na lista de nenhum diário (protótipos T8 e T4-T8 2H_IRONGAUNTLETS_HELL). Não confirmado se o jogo os aceita.",
+  "Cada diário lista apenas itens do próprio tier. O atributo mintier do dump sugere que itens de tier maior possam preencher diários menores, mas isso não está modelado nem confirmado."
+ ]
+}

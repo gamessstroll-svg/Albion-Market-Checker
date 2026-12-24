@@ -204,8 +204,64 @@
     return out;
   }
 
+  // ---------- fama de fabricação e diários ----------
+  // Fama = materiais refinados × fama-base do tier × multiplicador do encantamento.
+  // Contam só materiais refinados (barra, tábua, couro, tecido). Artefatos e demais insumos não entram.
+  // NÃO há parâmetro de Premium nem de estudo: nenhum dos dois preenche diário.
+  var REFINED_RE = /^T\d+_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL\d+)?$/;
+  var ARTIFACT_RE = /ARTEFACT/;
+  var FAME_BASE = { 3: 11.25, 4: 22.5, 5: 90, 6: 270, 7: 645, 8: 1395 };
+  var FAME_BASE_EMPIRICAL = { 3: true };               // T3 não está na tabela fornecida: 11,25 = 180 ÷ 16 tecidos (um teste no jogo)
+  var ENCHANT_FAME_MULT = { 0: 1, 1: 2, 2: 4, 3: 8 };    // .4 não foi confirmado: sem multiplicador
+
+  function classifyResources(recipe) {
+    var out = { refined: 0, artifacts: 0, extras: [] }, i, r;
+    for (i = 0; i < recipe.resources.length; i++) {
+      r = recipe.resources[i];
+      if (REFINED_RE.test(r.id)) out.refined += r.count;
+      else if (ARTIFACT_RE.test(r.id)) out.artifacts += r.count;
+      else out.extras.push(r.id);
+    }
+    return out;
+  }
+  // Fama de fabricação por unidade. fame === null quando não dá para calcular, com o motivo em `reason`:
+  // 'no-refined' (receita sem refinados), 'tier-unsupported', 'enchant-unsupported'.
+  function craftFame(item, enchant, recipe) {
+    var c = classifyResources(recipe), base = FAME_BASE[item.tier], mult = ENCHANT_FAME_MULT[enchant || 0];
+    var out = { fame: null, refined: c.refined, artifacts: c.artifacts, extras: c.extras, base: base === undefined ? null : base, mult: mult === undefined ? null : mult,
+      empirical: !!FAME_BASE_EMPIRICAL[item.tier], reason: null };
+    if (!c.refined) out.reason = 'no-refined';
+    else if (base === undefined) out.reason = 'tier-unsupported';
+    else if (mult === undefined) out.reason = 'enchant-unsupported';
+    else out.fame = c.refined * base * mult;
+    return out;
+  }
+
+  // Diário de fabricação de um item. data = conteúdo de data/crafting-journals.json.
+  // Ordem: exceção por família (valor null = fora de todas as listas) > categoria de fabricação > sem diário.
+  function journalFor(item, data) {
+    var fam = familyKey(item.id), code, reason = null;
+    if (Object.prototype.hasOwnProperty.call(data.familyOverrides, fam)) { code = data.familyOverrides[fam]; if (!code) reason = 'not-listed'; }
+    else if (item.craftingCategory && data.categoryToJournal[item.craftingCategory]) code = data.categoryToJournal[item.craftingCategory];
+    else { code = null; reason = 'no-rule'; }
+    if (!code) return { code: null, tier: item.tier, capacity: null, reason: reason };
+    var cap = data.journals[code].capacity[String(item.tier)];
+    if (cap === undefined) return { code: null, tier: item.tier, capacity: null, reason: 'no-capacity' };
+    return { code: code, tier: item.tier, capacity: cap, reason: null };
+  }
+
+  // Preenchimento: aritmética em centésimos para não acumular erro de ponto flutuante.
+  function journalProgress(famePerUnit, qty, capacity) {
+    var q = Math.max(1, Math.floor(qty || 1)), unit = Math.round(famePerUnit * 100), cap = capacity * 100, total = unit * q;
+    var full = Math.floor(total / cap), rem = total - full * cap;
+    return { famePerUnit: unit / 100, pctPerUnit: unit * 100 / cap, qty: q, fameTotal: total / 100, fullJournals: full,
+      partial: rem > 0, remainderFame: rem / 100, remainderPct: rem * 100 / cap,
+      missingFame: rem > 0 ? (cap - rem) / 100 : 0, unitsToComplete: rem > 0 && unit > 0 ? Math.ceil((cap - rem) / unit) : 0 };
+  }
+
   return {
-    tierVariantIds: tierVariantIds, planLot: planLot, netSale: netSale, deriveBaseName: deriveBaseName,
+    craftFame: craftFame, classifyResources: classifyResources, journalFor: journalFor, journalProgress: journalProgress,
+    FAME_BASE: FAME_BASE, ENCHANT_FAME_MULT: ENCHANT_FAME_MULT, tierVariantIds: tierVariantIds, planLot: planLot, netSale: netSale, deriveBaseName: deriveBaseName,
     BONUS_FOCUS: BONUS_FOCUS, BONUS_QUALITY: BONUS_QUALITY, POINTS_PER_BONUS: POINTS_PER_BONUS, HALVING_POINTS: HALVING_POINTS,
     parseItemId: parseItemId, patternToRegExp: patternToRegExp, matchesPattern: matchesPattern,
     bonusToPoints: bonusToPoints, clampLevel: clampLevel, bonusApplies: bonusApplies,
