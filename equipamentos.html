@@ -386,13 +386,13 @@
       fame, journal, jprog:journal && journal.code && fame.fame !== null ? EC.journalProgress(fame.fame, lot.qty, journal.capacity) : null };
   }
   // Venda do item produzido: por local, venda imediata (maior pedido de compra, só imposto) e pedido de venda (imposto + taxa de ordem).
-  // O Black Market só compra (pedidos de compra), então não tem pedido de venda. Lucro = líquido - custo médio por craft do lote.
+  // Todos os locais, inclusive o Black Market, mostram o que a API devolve (preço de venda e de compra). Lucro = líquido - custo médio por craft do lote.
   function evalSales(itemId, avgCost, c) {
     const fees = { salesTax:c.premium ? c.taxPrem : c.taxNorm, orderFee:c.orderFee };
     const mk = (price, mode, d) => { const net = EC.netSale(price, mode, fees); return { price, net, mode, profit:avgCost === null ? null : net - avgCost, age:ageH(d) }; };
     const rows = SALE_LOCS.map(city => {
       const p = S.out[itemId + '|' + c.qual + '|' + city], bm = city === 'Black Market';
-      const inst = p && p.buy > 0 ? mk(p.buy, 'instant', p.bD) : null, ord = p && !bm && p.sell > 0 ? mk(p.sell, 'order', p.sD) : null;
+      const inst = p && p.buy > 0 ? mk(p.buy, 'instant', p.bD) : null, ord = p && p.sell > 0 ? mk(p.sell, 'order', p.sD) : null;
       const best = [inst, ord].filter(Boolean).sort((a, b) => b.net - a.net)[0] || null;
       return { city, bm, inst, ord, best };
     });
