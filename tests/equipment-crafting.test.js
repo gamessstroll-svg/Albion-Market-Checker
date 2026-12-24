@@ -550,3 +550,43 @@ test('Quantidade de refinados por tipo é a da tabela: 32 (2H), 24 (1H), 16 (arm
   ALL.forEach(({ item }) => { if (item.tier < 4 || !E.journalFor(item, JOURNALS).code) return; const k = tableKind(item.id); if (k < 0) return; (seen[k] = seen[k] || new Set()).add(E.classifyResources(item.baseRecipe).refined); });
   [0, 1, 2, 3].forEach(k => assert.ok(seen[k].has(want[k]) && [...seen[k]].every(v => v === want[k]), 'tipo ' + k + ': ' + [...seen[k]]));
 });
+
+// ============ estoque a comprar (regra de Poções) ============
+test('stockNeeded: 100 crafts de 8 materiais com retorno não precisam de 800', () => {
+  const rN = 0.33 / 1.33, m = 0.10;                                   // sem foco, cidade com bônus de categoria
+  const r = E.stockNeeded(8, true, 0, 100, 0.92 / 1.92, rN, m);
+  const net = 99 * (1 - rN);                                          // o último craft não ajuda ninguém
+  assert.ok(near(r.min, 8 * (1 + net), 1e-9)); assert.ok(near(r.rec, 8 * (1 + net * 1.1), 1e-9)); assert.equal(r.max, 800);
+  assert.ok(r.min < r.rec && r.rec < r.max);
+  assert.ok(r.rec > 663 && r.rec < 663.1); assert.equal(Math.ceil(r.rec), 664);   // arredondado para cima, como em Poções
+});
+
+test('stockNeeded: sem retorno, 1 craft ou estoque que supera o bruto', () => {
+  assert.deepEqual(E.stockNeeded(8, false, 0, 100, 0.4, 0.2, 0.1), { min: 800, rec: 800, max: 800 });   // artefato: não retorna
+  assert.deepEqual(E.stockNeeded(8, true, 0, 1, 0.4, 0.2, 0.1), { min: 8, rec: 8, max: 8 });             // 1 craft: estoque inteiro
+  assert.deepEqual(E.stockNeeded(8, true, 1, 0, 0.4, 0.2, 0.1), { min: 8, rec: 8, max: 8 });
+  const r = E.stockNeeded(8, true, 0, 2, 0.4, 0.01, 5);                                                   // margem enorme: nunca passa do bruto
+  assert.equal(r.rec, 16);
+});
+
+test('stockNeeded: crafts com foco vêm primeiro e o último craft é sempre o sem foco', () => {
+  const rF = 0.479167, rN = 0.248120;
+  const mix = E.stockNeeded(10, true, 3, 7, rF, rN, 0);
+  assert.ok(near(mix.min, 10 * (1 + 3 * (1 - rF) + 6 * (1 - rN)), 1e-9));
+  const all = E.stockNeeded(10, true, 5, 0, rF, rN, 0);                                                   // todos com foco: o último também é com foco
+  assert.ok(near(all.min, 10 * (1 + 4 * (1 - rF)), 1e-9));
+});
+
+test('Paridade com Poções: stockNeeded devolve o mesmo que stockFor do pocoes.html', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'pocoes.html'), 'utf8');
+  const m = /function stockFor\(q, ret, cW, cN, rF, rN, m\) \{[\s\S]*?\n  \}/.exec(html);
+  assert.ok(m, 'não achei stockFor em pocoes.html');
+  const stockFor = new Function(m[0] + '; return stockFor;')();
+  let n = 0;
+  [1, 3, 8, 16].forEach(q => [true, false].forEach(ret => [0, 1, 2, 7, 100].forEach(cW => [0, 1, 5, 100].forEach(cN => [0, 0.1, 0.5].forEach(mg => {
+    if (cW + cN === 0) return;
+    const a = stockFor(q, ret, cW, cN, 0.479167, 0.24812, mg), b = E.stockNeeded(q, ret, cW, cN, 0.479167, 0.24812, mg);
+    assert.deepEqual(b, a, [q, ret, cW, cN, mg].join(',')); n++;
+  })))));
+  assert.ok(n > 300);
+});

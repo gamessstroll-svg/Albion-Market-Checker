@@ -356,7 +356,6 @@
  "melhor cidade": "best city",
  "Líquido: imediata paga {t}; pedido de venda paga {t} + {o} de taxa de ordem. O lucro usa o custo médio por craft do lote.": "Net: instant sale pays {t}; a sell order pays {t} + {o} order fee. Profit uses the batch's average cost per craft.",
  "Os dados de preço não informam quantos itens cada local ainda compra: o lote inteiro pode não ser absorvido, principalmente no Black Market.": "Price data doesn't say how many items each location still buys: the whole batch may not be absorbed, especially at the Black Market.",
- "Para o lote": "For the batch",
  "geral": "general",
  "{n} (geral)": "{n} (general)",
  "Quantidade de crafts": "Number of crafts",
@@ -391,7 +390,9 @@
  "A receita não tem materiais refinados: a fórmula não consegue calcular a fama.": "The recipe has no refined materials: the formula can't calculate the fame.",
  "Não há fama-base confirmada para este tier.": "There is no confirmed base fame for this tier.",
  "O multiplicador deste encantamento não foi confirmado.": "This enchantment's multiplier hasn't been confirmed.",
- "O multiplicador do .4 está confirmado pela tabela do jogo só no T8; neste tier é uma extrapolação.": "The .4 multiplier is confirmed by the game's table only at T8; at this tier it is an extrapolation."
+ "O multiplicador do .4 está confirmado pela tabela do jogo só no T8; neste tier é uma extrapolação.": "The .4 multiplier is confirmed by the game's table only at T8; at this tier it is an extrapolation.",
+ "Comprar para o lote": "Buy for the batch",
+ "A quantidade a comprar considera o retorno: o jogo só deixa craftar com os recursos completos e o retorno chega depois de cada craft.": "The quantity to buy accounts for the return: the game only lets you craft with the full resources, and the return arrives after each craft."
 };
   var missing = [], listeners = { lang: [], server: [] };
 

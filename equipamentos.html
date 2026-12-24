@@ -137,6 +137,7 @@
           <label><span data-i18n>Taxa de ordem (%)</span> <input type="number" id="orderFee" step="0.1"></label>
           <label><span data-i18n>Taxa de venda com Premium (%)</span> <input type="number" id="taxPrem" step="0.1"></label>
           <label><span data-i18n>Taxa de venda sem Premium (%)</span> <input type="number" id="taxNorm" step="0.1"></label>
+          <label><span data-i18n>Margem extra no estoque a comprar (%)</span> <input type="number" id="margem" min="0" step="1"><span class="note" data-i18n>o retorno é sorteado: a margem evita faltar recurso</span></label>
           <label><span data-i18n>Pedido de compra: + prata acima do maior pedido</span> <input type="number" id="ajCompra" step="1"></label>
           <label><span data-i18n>Preço velho a partir de (horas)</span> <input type="number" id="stale" min="1"></label>
         </div>
@@ -181,7 +182,7 @@
   const CITIES = ['Brecilien','Caerleon','Lymhurst','Bridgewatch','Martlock','Fort Sterling','Thetford'];
   const GROUP_ORDER = ['weapons','head','armors','shoes','offhands','bags','capes','gathering'];
   const GROUP_LABEL = { weapons:'Armas', head:'Cabeças', armors:'Armaduras', shoes:'Calçados', offhands:'Mãos secundárias', bags:'Bolsas', capes:'Capas', gathering:'Equipamentos e ferramentas de coleta' };
-  const DEF = { local:'', ignCaerleon:false, pbFoco:59, orderFee:2.5, ajCompra:1, stale:24, taxaEstacao:'', usarFoco:true, focoDisp:'', qtd:1, qualidade:'1', premium:true, taxPrem:4, taxNorm:8 };
+  const DEF = { local:'', ignCaerleon:false, pbFoco:59, orderFee:2.5, ajCompra:1, stale:24, taxaEstacao:'', usarFoco:true, focoDisp:'', qtd:1, qualidade:'1', premium:true, taxPrem:4, taxNorm:8, margem:10 };
   const ICON_URL = 'https://render.albiononline.com/v1/item/';
 
   const S = { nodes:[], nodeById:{}, levels:{}, tree:[], index:null, groups:{}, byId:{}, fam:{}, plist:[], names:{}, namesEn:{}, cities:[],
@@ -211,7 +212,7 @@
     const n = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
     return { local:$('local').value, ignCaerleon:$('ignCaerleon').checked, pbFoco:n('pbFoco') / 100, orderFee:n('orderFee') / 100, ajCompra:n('ajCompra'), stale:n('stale') || 24, taxaEstacao:Math.max(0, n('taxaEstacao')),
       usarFoco:$('usarFoco').checked, focoDisp:$('focoDisp').value === '' ? null : Math.max(0, n('focoDisp')), qtd:Math.max(1, Math.floor(n('qtd')) || 1), qual:+$('qualidade').value || 1,
-      premium:$('premium').checked, taxPrem:n('taxPrem') / 100, taxNorm:n('taxNorm') / 100 };
+      premium:$('premium').checked, taxPrem:n('taxPrem') / 100, taxNorm:n('taxNorm') / 100, margem:n('margem') / 100 };
   }
   function saveCalc() {
     try { const v = {}; Object.keys(DEF).forEach(k => { const el = $(k); if (el) v[k] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -380,6 +381,7 @@
     const cN = ok ? costN + c.taxaEstacao : null, cF = ok ? costF + c.taxaEstacao : null;
     const fame = EC.craftFame(item, ench, rec), journal = S.journals ? EC.journalFor(item, S.journals) : null;
     const lot = EC.planLot({ qty:c.qtd, focusPerCraft:fc.displayed, focusAvailable:c.focoDisp, useFocus:c.usarFoco, costN:cN, costF:cF });
+    ings.forEach(i => { i.stock = EC.stockNeeded(i.qty, i.ret, lot.withFocus, lot.withoutFocus, rrrF, rrrN, c.margem); });
     return { item, ench, opts, alt, rec, itemId, group:e.group, fc, ql, loc, base, catB, pb, rrrN, rrrF, ings, missing, ok, gross, costN:cN, costF:cF, lot, sales:evalSales(itemId, lot.avgCost, c),
       fame, journal, jprog:journal && journal.code && fame.fame !== null ? EC.journalProgress(fame.fame, lot.qty, journal.capacity) : null };
   }
@@ -495,10 +497,10 @@
     $('localInfo').textContent = li;
     // materiais
     const th = t => '<th>' + esc(t) + '</th>';
-    let m = '<div class="wrap"><table><thead><tr>' + th(T('Material')) + th(T('Qtd.')) + th(T('Para o lote')) + th(T('Retorna')) + th(T('Cidade')) + th(T('Modo')) + th(T('Preço manual')) + th(T('Preço unit.')) + th(T('Idade')) + th(T('Total')) + '</tr></thead><tbody>';
+    let m = '<div class="wrap"><table><thead><tr>' + th(T('Material')) + th(T('Qtd.')) + th(T('Comprar para o lote')) + th(T('Retorna')) + th(T('Cidade')) + th(T('Modo')) + th(T('Preço manual')) + th(T('Preço unit.')) + th(T('Idade')) + th(T('Total')) + '</tr></thead><tbody>';
     x.ings.forEach(i => {
       const ov = S.over[i.api] || {}, u = i.ev.use, old = u && u.age !== null && u.age > c.stale;
-      m += '<tr><td>' + icoH(i.api) + esc(nameOf(i.api)) + '</td><td>' + i.qty + '</td><td>' + fmt(i.qty * L.qty) + '</td><td>' + (i.ret ? '✓' : '✗') + '</td>'
+      m += '<tr><td>' + icoH(i.api) + esc(nameOf(i.api)) + '</td><td>' + i.qty + '</td><td>' + fmt(Math.ceil(i.stock.rec)) + ' <span class="muted">' + esc(i.stock.rec === i.stock.max ? T('estoque inteiro') : T('mín. {a} · sem retorno {b}', { a:fmt(Math.ceil(i.stock.min)), b:fmt(Math.ceil(i.stock.max)) })) + '</span></td><td>' + (i.ret ? '✓' : '✗') + '</td>'
         + '<td><select data-o="' + esc(i.api) + '" data-f="city">' + opt('auto', T('automático'), ov.city || 'auto') + CITIES.map(ct => opt(ct, ct, ov.city || 'auto')).join('') + '</select></td>'
         + '<td><select data-o="' + esc(i.api) + '" data-f="mode">' + opt('auto', T('automático'), ov.mode || 'auto') + opt('instant', T('na hora'), ov.mode) + opt('order', T('pedido'), ov.mode) + '</select></td>'
         + '<td><input type="number" min="0" step="1" data-o="' + esc(i.api) + '" data-f="manual" value="' + (ov.manual || '') + '"></td>'
@@ -508,6 +510,7 @@
     });
     m += '</tbody></table></div>';
     h += '<div class="box"><div class="sec">' + esc(T('Materiais da receita selecionada')) + '</div>' + m;
+    h += '<div class="hint">' + esc(T('A quantidade a comprar considera o retorno: o jogo só deixa craftar com os recursos completos e o retorno chega depois de cada craft.')) + '</div>';
     if (c.taxaEstacao > 0) h += '<div class="hint">' + esc(T('Taxa da estação incluída no custo: {v}', { v:fmt(c.taxaEstacao) })) + '</div>';
     h += '</div>';
     // nós relevantes

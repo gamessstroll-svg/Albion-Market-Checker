@@ -204,6 +204,17 @@
     return out;
   }
 
+  // ---------- estoque a comprar (mesma regra de Poções) ----------
+  // O jogo só deixa craftar com os recursos COMPLETOS e o retorno chega depois de cada craft. Antes do último craft é preciso ter
+  // q + o consumo líquido dos crafts anteriores. O último craft é o sem foco (menor retorno), pois o retorno dele não ajuda ninguém.
+  // margin: fração extra (0.10 = 10%), porque o retorno é sorteado. Devolve { min, rec, max }; max = estoque sem nenhum retorno.
+  function stockNeeded(q, returns, withFocus, withoutFocus, rrrFocus, rrrNoFocus, margin) {
+    var n = withFocus + withoutFocus, max = q * n;
+    if (!returns || n <= 1) return { min: max, rec: max, max: max };
+    var net = withoutFocus > 0 ? withFocus * (1 - rrrFocus) + (withoutFocus - 1) * (1 - rrrNoFocus) : (withFocus - 1) * (1 - rrrFocus);
+    return { min: q * (1 + net), rec: Math.min(max, q * (1 + net * (1 + margin))), max: max };
+  }
+
   // ---------- fama de fabricação e diários ----------
   // Fama = materiais refinados × fama-base do tier × multiplicador do encantamento.
   // Contam só materiais refinados (barra, tábua, couro, tecido). Artefatos e demais insumos não entram.
@@ -261,7 +272,7 @@
   }
 
   return {
-    craftFame: craftFame, classifyResources: classifyResources, journalFor: journalFor, journalProgress: journalProgress,
+    stockNeeded: stockNeeded, craftFame: craftFame, classifyResources: classifyResources, journalFor: journalFor, journalProgress: journalProgress,
     FAME_BASE: FAME_BASE, ENCHANT_FAME_MULT: ENCHANT_FAME_MULT, tierVariantIds: tierVariantIds, planLot: planLot, netSale: netSale, deriveBaseName: deriveBaseName,
     BONUS_FOCUS: BONUS_FOCUS, BONUS_QUALITY: BONUS_QUALITY, POINTS_PER_BONUS: POINTS_PER_BONUS, HALVING_POINTS: HALVING_POINTS,
     parseItemId: parseItemId, patternToRegExp: patternToRegExp, matchesPattern: matchesPattern,
