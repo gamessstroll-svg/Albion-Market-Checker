@@ -82,6 +82,55 @@
   details.cat > summary { background:var(--head); } details.base { margin-top:6px; margin-left:10px; }
   details .cnt { margin-left:auto; color:var(--muted); font-weight:500; font-size:12px; }
   @media (max-width:700px) { header, main, footer { padding-left:12px; padding-right:12px; } }
+
+  /* ===== refino visual (Equipamentos) ===== */
+  body { background:radial-gradient(900px 320px at 50% -140px, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), var(--bg); }
+  h1 { font-size:24px; letter-spacing:-.01em; }
+  .box { border-radius:14px; padding:16px 18px; margin-top:14px; box-shadow:0 1px 3px rgba(0,0,0,.07); }
+  .sec { display:flex; align-items:center; gap:8px; letter-spacing:.07em; margin-bottom:10px; }
+  .sec::before { content:''; flex:none; width:4px; height:14px; border-radius:2px; background:var(--accent); }
+  .sec.sub { margin-top:18px; } .sec.sub::before { background:var(--muted); }
+  /* cabeçalho do item */
+  .hdr { padding-bottom:14px; }
+  .head { gap:14px; } .head .ttl b { font-size:19px; line-height:1.2; display:block; }
+  .head .ico.lg { width:56px; height:56px; padding:5px; margin:0; background:var(--head); border:1px solid var(--line); border-radius:14px; }
+  .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .badges .badge { margin:0; }
+  .badge.tier { background:var(--accentbg); color:var(--accent); font-weight:700; }
+  .sel3 { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); }
+  /* cartões de números */
+  .stats { gap:10px; margin:0; }
+  .stats.hero { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .stats.hero .stat b { font-size:22px; }
+  .stat { position:relative; overflow:hidden; padding:10px 13px 10px 16px; border-radius:11px; background:var(--card); }
+  .stat::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--line); }
+  .stat.k-acc::before { background:var(--accent); } .stat.k-good::before { background:var(--pos); } .stat.k-bad::before { background:var(--neg); }
+  .stat > span:first-child { text-transform:uppercase; letter-spacing:.05em; font-size:10.5px; font-weight:700; }
+  .stat b { font-size:19px; margin:3px 0 2px; font-variant-numeric:tabular-nums; word-break:break-word; }
+  .stat.k-good b { color:var(--pos); } .stat.k-bad b { color:var(--neg); }
+  /* tabelas */
+  table { font-variant-numeric:tabular-nums; }
+  th { text-transform:uppercase; letter-spacing:.04em; font-size:10.5px; }
+  .wrap { border-radius:12px; }
+  tbody tr:nth-child(even) td { background:color-mix(in srgb, var(--head) 38%, transparent); }
+  tbody tr:hover td { background:color-mix(in srgb, var(--accent) 10%, transparent); }
+  tbody tr.best td { background:var(--accentbg); font-weight:600; }
+  tbody tr td.old { background:var(--bad); }
+  tbody tr.jrow td { background:color-mix(in srgb, var(--accent) 7%, transparent); font-style:italic; }
+  td .ico { width:26px; height:26px; margin-right:8px; }
+  td.pos, td.neg { font-weight:600; }
+  /* abas e formulários */
+  .tabs { gap:4px; } .tabs button { border-radius:10px 10px 0 0; font-weight:600; } .tabs button.on { background:var(--accentbg); }
+  .fields { gap:14px 18px; }
+  .hint { line-height:1.5; }
+  .alert { border-radius:9px; }
+  @media (max-width:700px) {
+    .box { padding:13px 12px; border-radius:12px; }
+    .stats, .stats.hero { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .stat b, .stats.hero .stat b { font-size:16px; }
+    .head .ico.lg { width:46px; height:46px; } .head .ttl b { font-size:16px; }
+    .sel3 { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:420px) { .stats, .stats.hero { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -127,6 +176,7 @@
           <select id="qualidade"><option value="1" data-i18n>Q1 – Normal</option><option value="2" data-i18n>Q2 – Bom</option><option value="3" data-i18n>Q3 – Excelente</option><option value="4" data-i18n>Q4 – Excepcional</option><option value="5" data-i18n>Q5 – Obra-prima</option></select></label>
         <div class="f"><span class="t" data-i18n>Opções</span><span class="s">&nbsp;</span>
           <div class="chips"><label class="chip" data-i18n-title="Gasta foco nos crafts, até o foco disponível" title="Gasta foco nos crafts, até o foco disponível"><input type="checkbox" id="usarFoco"><span class="dot"></span><span data-i18n>Usar foco</span></label>
+          <label class="chip" data-i18n-title="Soma ao lucro o valor proporcional dos diários (diário cheio vendido menos diário vazio comprado)" title="Soma ao lucro o valor proporcional dos diários (diário cheio vendido menos diário vazio comprado)"><input type="checkbox" id="usarDiarios"><span class="dot"></span><span data-i18n>Incluir diários no lucro</span></label>
           <label class="chip" data-i18n-title="Taxa de venda de 4% em vez de 8%" title="Taxa de venda de 4% em vez de 8%"><input type="checkbox" id="premium"><span class="dot"></span><span data-i18n>Premium</span></label>
           <label class="chip red" data-i18n-title="Caerleon fica em zona vermelha (PvP com perda total). Ignora os preços de Caerleon." title="Caerleon fica em zona vermelha (PvP com perda total). Ignora os preços de Caerleon."><input type="checkbox" id="ignCaerleon"><span class="dot"></span><span data-i18n>Ignorar Caerleon</span></label></div></div>
       </div>
@@ -182,7 +232,7 @@
   const CITIES = ['Brecilien','Caerleon','Lymhurst','Bridgewatch','Martlock','Fort Sterling','Thetford'];
   const GROUP_ORDER = ['weapons','head','armors','shoes','offhands','bags','capes','gathering'];
   const GROUP_LABEL = { weapons:'Armas', head:'Cabeças', armors:'Armaduras', shoes:'Calçados', offhands:'Mãos secundárias', bags:'Bolsas', capes:'Capas', gathering:'Equipamentos e ferramentas de coleta' };
-  const DEF = { local:'', ignCaerleon:false, pbFoco:59, orderFee:2.5, ajCompra:1, stale:24, taxaEstacao:'', usarFoco:true, focoDisp:'', qtd:1, qualidade:'1', premium:true, taxPrem:4, taxNorm:8, margem:10 };
+  const DEF = { local:'', ignCaerleon:false, pbFoco:59, orderFee:2.5, ajCompra:1, stale:24, taxaEstacao:'', usarFoco:true, focoDisp:'', qtd:1, qualidade:'1', premium:true, taxPrem:4, taxNorm:8, margem:10, usarDiarios:true };
   const ICON_URL = 'https://render.albiononline.com/v1/item/';
 
   const S = { nodes:[], nodeById:{}, levels:{}, tree:[], index:null, groups:{}, byId:{}, fam:{}, plist:[], names:{}, namesEn:{}, cities:[],
@@ -193,7 +243,7 @@
   // ---------- utilidades ----------
   const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-  const fmt = n => Math.round(n).toLocaleString(I18N.locale());
+  const fmt = n => { const r = Math.round(n); return (r === 0 ? 0 : r).toLocaleString(I18N.locale()); };   // r === 0 também vale para -0: nunca mostra "-0"
   const fmt2 = n => (Math.round(n * 100) / 100).toLocaleString(I18N.locale(), { minimumFractionDigits:2, maximumFractionDigits:2 });
   const pct = v => (Math.round(v * 1000) / 10).toLocaleString(I18N.locale()) + '%';
   const money = v => v === null || v === undefined ? '—' : fmt(v);
@@ -212,7 +262,7 @@
     const n = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
     return { local:$('local').value, ignCaerleon:$('ignCaerleon').checked, pbFoco:n('pbFoco') / 100, orderFee:n('orderFee') / 100, ajCompra:n('ajCompra'), stale:n('stale') || 24, taxaEstacao:Math.max(0, n('taxaEstacao')),
       usarFoco:$('usarFoco').checked, focoDisp:$('focoDisp').value === '' ? null : Math.max(0, n('focoDisp')), qtd:Math.max(1, Math.floor(n('qtd')) || 1), qual:+$('qualidade').value || 1,
-      premium:$('premium').checked, taxPrem:n('taxPrem') / 100, taxNorm:n('taxNorm') / 100, margem:n('margem') / 100 };
+      premium:$('premium').checked, taxPrem:n('taxPrem') / 100, taxNorm:n('taxNorm') / 100, margem:n('margem') / 100, usarDiarios:$('usarDiarios').checked };
   }
   function saveCalc() {
     try { const v = {}; Object.keys(DEF).forEach(k => { const el = $(k); if (el) v[k] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -334,15 +384,21 @@
     return Array.from(ids);
   }
   // consulta os materiais (cidades, qualidade 1) e o item produzido (cidades + Black Market, na qualidade escolhida)
+  // IDs do diário vazio e do cheio do item selecionado (precisam de preço para o custo e a venda dos diários)
+  function selJournalIds() {
+    const e = selEntry(); if (!e || !S.journals) return [];
+    const j = EC.journalFor(e.item, S.journals);
+    return j.code ? ['T' + j.tier + '_JOURNAL_' + j.code + '_EMPTY', 'T' + j.tier + '_JOURNAL_' + j.code + '_FULL'] : [];
+  }
   async function loadPricesForSel(force) {
     const mats = selMaterialIds(), e = selEntry(); if (!mats.length || !e || !S.ready) return;
-    const outId = EC.enchantedItemId(e.item, S.sel.ench), qual = readC().qual;
-    const my = ++seq; setStatus(T('Buscando preços de {n} itens…', { n:mats.length + 1 })); $('refresh').disabled = true;
+    const jids = selJournalIds(), outId = EC.enchantedItemId(e.item, S.sel.ench), qual = readC().qual;
+    const my = ++seq; setStatus(T('Buscando preços de {n} itens…', { n:mats.length + jids.length + 1 })); $('refresh').disabled = true;
     try {
-      const [recs, orecs] = await Promise.all([fetchPrices(mats, force, CITIES, 1), fetchPrices([outId], force, SALE_LOCS, qual)]); if (my !== seq) return;
+      const [recs, orecs] = await Promise.all([fetchPrices(mats.concat(jids), force, CITIES, 1), fetchPrices([outId], force, SALE_LOCS, qual)]); if (my !== seq) return;
       recs.forEach(r => { if (+r.quality === 1) S.prices[r.item_id + '|' + r.city] = toPrice(r); });
       orecs.forEach(r => { if (+r.quality === qual) S.out[r.item_id + '|' + qual + '|' + r.city] = toPrice(r); });
-      setStatus(T('Preços de {hh}{proxy} · {n} itens', { hh:new Date().toLocaleTimeString(I18N.locale(), { hour:'2-digit', minute:'2-digit' }), proxy:useProxy ? T(' · via proxy') : '', n:mats.length + 1 }));
+      setStatus(T('Preços de {hh}{proxy} · {n} itens', { hh:new Date().toLocaleTimeString(I18N.locale(), { hour:'2-digit', minute:'2-digit' }), proxy:useProxy ? T(' · via proxy') : '', n:mats.length + jids.length + 1 }));
     } catch (e2) { if (my === seq) setStatus(T('Não consegui consultar a API de preços ({e}).', { e:e2.message }), true); }
     finally { if (my === seq) $('refresh').disabled = !S.sel; }
     render();
@@ -382,8 +438,29 @@
     const fame = EC.craftFame(item, ench, rec), journal = S.journals ? EC.journalFor(item, S.journals) : null;
     const lot = EC.planLot({ qty:c.qtd, focusPerCraft:fc.displayed, focusAvailable:c.focoDisp, useFocus:c.usarFoco, costN:cN, costF:cF });
     ings.forEach(i => { i.stock = EC.stockNeeded(i.qty, i.ret, lot.withFocus, lot.withoutFocus, rrrF, rrrN, c.margem); });
-    return { item, ench, opts, alt, rec, itemId, group:e.group, fc, ql, loc, base, catB, pb, rrrN, rrrF, ings, missing, ok, gross, costN:cN, costF:cF, lot, sales:evalSales(itemId, lot.avgCost, c),
-      fame, journal, jprog:journal && journal.code && fame.fame !== null ? EC.journalProgress(fame.fame, lot.qty, journal.capacity) : null };
+    const jprog = journal && journal.code && fame.fame !== null ? EC.journalProgress(fame.fame, lot.qty, journal.capacity) : null;
+    const jecon = jprog ? evalJournalEcon(journal, jprog, c) : null;
+    // com "Incluir diários no lucro", o valor proporcional dos diários reduz o custo médio por craft usado no lucro
+    const jadj = c.usarDiarios && jecon && jecon.value ? jecon.value.perUnit : 0;
+    const sales = evalSales(itemId, lot.avgCost === null ? null : lot.avgCost - jadj, c);
+    const topSale = sales.rows.find(r => r.best && r.best.profit !== null) || null;
+    return { item, ench, opts, alt, rec, itemId, group:e.group, fc, ql, loc, base, catB, pb, rrrN, rrrF, ings, missing, ok, gross, costN:cN, costF:cF, lot, sales, topSale,
+      lotProfit:topSale ? topSale.best.profit * lot.qty : null, fame, journal, jprog, jecon, jadj };
+  }
+  // Custo do diário vazio (compra) e venda do diário cheio (melhor líquido entre as cidades). Respeita preço manual e "Ignorar Caerleon".
+  function evalJournalEcon(jn, P, c) {
+    const base = 'T' + jn.tier + '_JOURNAL_' + jn.code, emptyId = base + '_EMPTY', fullId = base + '_FULL';
+    const fees = { salesTax:c.premium ? c.taxPrem : c.taxNorm, orderFee:c.orderFee };
+    const empty = evalIng(emptyId, c).use;
+    let full = null; const man = +(S.over[fullId] || {}).manual || 0;
+    if (man > 0) full = { city:'manual', mode:'manual', price:man, net:EC.netSale(man, 'instant', fees), age:null };
+    else {
+      const cands = usableCities(null, c).map(city => { const p = S.prices[fullId + '|' + city]; return p ? { city, buy:p.buy, sell:p.sell } : null; }).filter(Boolean);
+      const b = EC.bestNetSale(cands, fees);
+      if (b) { const p = S.prices[fullId + '|' + b.city]; full = Object.assign({}, b, { age:ageH(b.mode === 'instant' ? p.bD : p.sD) }); }
+    }
+    const value = EC.journalValue({ emptyCost:empty ? empty.unit : null, fullNet:full ? full.net : null, famePerUnit:P.famePerUnit, capacity:jn.capacity, fameTotal:P.fameTotal, fullJournals:P.fullJournals });
+    return { emptyId, fullId, empty, full, value, needed:Math.ceil(P.fameTotal / jn.capacity), fees };
   }
   // Venda do item produzido: por local, venda imediata (maior pedido de compra, só imposto) e pedido de venda (imposto + taxa de ordem).
   // Todos os locais, inclusive o Black Market, mostram o que a API devolve (preço de venda e de compra). Lucro = líquido - custo médio por craft do lote.
@@ -415,15 +492,17 @@
   const journalName = (code, tier) => nameOf('T' + tier + '_JOURNAL_' + code + '_EMPTY').replace(/\s*\([^)]*\)\s*$/, '');
   const fmtN = n => n.toLocaleString(I18N.locale(), { maximumFractionDigits:2 });
   const pctP = v => fmtN(v) + '%';                                   // v já está em porcentagem
-  function journalBox(x) {
-    const jn = x.journal, F = x.fame, P = x.jprog;
+  const sgn = v => v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + fmt(v);
+  const kc = v => v === null || v === undefined ? '' : v >= 0 ? 'k-good' : 'k-bad';
+  function journalBox(x, c) {
+    const jn = x.journal, F = x.fame, P = x.jprog, J = x.jecon;
     let b = '<div class="box"><div class="sec">' + esc(T('Diário de fabricação')) + '</div>';
     if (!jn.code) {
       const why = { 'not-listed':'Este item não consta na lista de nenhum diário de fabricação nos dados do jogo.', 'no-rule':'Este item não tem categoria de fabricação e não consta na lista de nenhum diário.', 'no-capacity':'Não existe diário de fabricação deste tier.' }[jn.reason];
       return b + '<div class="note">' + esc(T(why)) + '</div></div>';
     }
     const why2 = { 'no-refined':'A receita não tem materiais refinados: a fórmula não consegue calcular a fama.', 'tier-unsupported':'Não há fama-base confirmada para este tier.', 'enchant-unsupported':'O multiplicador deste encantamento não foi confirmado.' };
-    b += '<div class="stats">' + st(T('Diário'), journalName(jn.code, jn.tier), esc(T('capacidade {c}', { c:fmt(jn.capacity) })) + ' · T' + jn.tier);
+    b += '<div class="stats">' + st(T('Diário'), journalName(jn.code, jn.tier), esc(T('capacidade {c}', { c:fmt(jn.capacity) })) + ' · T' + jn.tier, 'k-acc');
     if (F.fame === null) {
       b += st(T('Fama por unidade'), '—', '&nbsp;') + '</div><div class="alert">' + esc(T(why2[F.reason])) + '</div>';
     } else {
@@ -432,6 +511,15 @@
         + st(T('Fama do lote'), fmt(P.fameTotal), esc(T('{n} unidades', { n:P.qty })))
         + st(T('Diários completos'), String(P.fullJournals), P.partial ? esc(T('último diário: {p} ({f}) · faltam {m}', { p:pctP(P.remainderPct), f:fmt(P.remainderFame), m:fmt(P.missingFame) })) : esc(T('nenhum diário parcial'))) + '</div>';
       if (P.partial) b += '<div class="hint">' + esc(T('Faltam {u} unidades para completar o último diário.', { u:P.unitsToComplete })) + '</div>';
+      // custo do diário vazio e venda do cheio
+      const V = J.value, fullOv = (S.over[J.fullId] || {}).manual || '';
+      b += '<div class="sec sub">' + esc(T('Custo e venda dos diários')) + '</div><div class="stats">'
+        + st(T('Diário vazio (compra)'), J.empty ? fmt(J.empty.unit) : '—', J.empty ? esc(J.empty.city === 'manual' ? T('manual') : J.empty.city) : esc(T('sem preço')))
+        + st(T('Diário cheio (venda)'), J.full ? fmt(J.full.net) : '—', J.full ? esc(T('líquido · {c} · {m}', { c:J.full.city === 'manual' ? T('manual') : J.full.city, m:J.full.mode === 'instant' ? T('na hora') : J.full.mode === 'order' ? T('pedido') : T('manual') })) + (J.full.age !== null ? ' · ' + esc(fmtAge(J.full.age)) : '') : esc(T('sem preço')))
+        + st(T('Lucro por diário'), sgn(V && V.gain), esc(T('cheio líquido − vazio')), kc(V && V.gain))
+        + st(T('Lucro dos diários no lote'), sgn(V && V.lotCompleted), V ? esc(T('{n} completos · proporcional {p}', { n:P.fullJournals, p:sgn(V.lotProportional) })) : esc(T('sem preço')), kc(V && V.lotCompleted)) + '</div>';
+      b += '<div class="row" style="margin-top:8px"><label style="max-width:300px"><span>' + esc(T('Preço de venda manual do diário cheio')) + '</span><input type="number" min="0" step="1" data-o="' + esc(J.fullId) + '" data-f="manual" value="' + esc(fullOv) + '"></label></div>';
+      b += '<div class="hint">' + esc(T('O diário só vende cheio; o lucro por craft usa o valor proporcional ao preenchimento. O diário vazio aparece na tabela de materiais.')) + '</div>';
       if (F.extrapolated) b += '<div class="alert">' + esc(T('O multiplicador do .4 está confirmado pela tabela do jogo só no T8; neste tier é uma extrapolação.')) + '</div>';
       if (F.empirical) b += '<div class="alert">' + esc(T('A fama-base deste tier vem de um único teste no jogo: confirme antes de confiar.')) + '</div>';
       if (F.extras.length) b += '<div class="alert">' + esc(T('A receita inclui itens que não são materiais refinados nem artefatos ({l}): a fórmula conta só refinados, então a fama real pode diferir.', { l:F.extras.slice(0, 3).map(nameOf).join(', ') })) + '</div>';
@@ -441,7 +529,7 @@
 
   // ---------- tela: calculadora ----------
   const opt = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(sel) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>';
-  const st = (label, value, sub) => '<div class="stat"><span>' + esc(label) + '</span><b>' + esc(value) + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
+  const st = (label, value, sub, cls) => '<div class="stat' + (cls ? ' ' + cls : '') + '"><span>' + esc(label) + '</span><b>' + esc(value) + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
 
   function buildLocalSelect(pref) {
     const cur = pref !== undefined ? pref : $('local').value;
@@ -449,77 +537,98 @@
     $('local').value = S.cities.some(l => l.comment === cur) ? cur : '';
   }
   function render() { saveCalc(); renderCalc(); }
-  function renderCalc() {
-    const c = readC(), x = evalSel(c), el = $('detail');
-    if (!x) { el.innerHTML = ''; $('localInfo').textContent = ''; $('refresh').disabled = true; return; }
-    if (x.none) { el.innerHTML = '<div class="box"><b>' + esc(nameOf(x.item.id)) + '</b><div class="alert">' + esc(T('Este encantamento não tem receita nos dados.')) + '</div></div>'; return; }
+  // ---- seções da calculadora ----
+  function headerBox(x) {
     const it = x.item, fam = S.fam[x.group + '|' + EC.familyKey(it.id)] || {}, tiers = Object.keys(fam).map(Number).sort((a, b) => a - b), ens = EC.availableEnchants(it);
-    // cabeçalho e seletores
-    let h = '<div class="box"><div class="head">' + icoH(x.ench ? it.id + '@' + x.ench : it.id, 'lg') + '<b>' + esc(nameOf(it.id)) + '</b><span class="badge">T' + it.tier + (x.ench ? '.' + x.ench : '') + '</span><span class="badge">' + esc(T(GROUP_LABEL[x.group])) + '</span>'
-      + '<span class="badge">' + esc(it.craftingCategory ? it.craftingCategory : T('sem categoria de fabricação')) + '</span></div>';
+    let h = '<div class="box hdr"><div class="head">' + icoH(x.ench ? it.id + '@' + x.ench : it.id, 'lg') + '<div class="ttl"><b>' + esc(nameOf(it.id)) + '</b><div class="badges"><span class="badge tier">T' + it.tier + (x.ench ? '.' + x.ench : '') + '</span><span class="badge">' + esc(T(GROUP_LABEL[x.group])) + '</span>'
+      + '<span class="badge">' + esc(it.craftingCategory ? it.craftingCategory : T('sem categoria de fabricação')) + '</span></div></div></div>';
     h += '<div class="sel3"><label>' + esc(T('Tier')) + '<select data-sel="tier">' + tiers.map(t => opt(t, 'T' + t, it.tier)).join('') + '</select></label>'
       + '<label>' + esc(T('Encantamento')) + '<select data-sel="ench">' + ens.map(n => opt(n, '.' + n, x.ench)).join('') + '</select></label>';
     if (x.opts.length > 1) h += '<label>' + esc(T('Receita alternativa')) + '<select data-sel="alt">' + x.opts.map((o, i) => opt(i, altLabel(x.opts, i), x.alt)).join('') + '</select></label>';
     h += '</div>';
     if (x.opts.length > 1) h += '<div class="hint">' + esc(T('As alternativas são opções de fabricação: escolha uma, os materiais não se somam.')) + '</div>';
-    h += '</div>';
-    // números principais
-    const fc = x.fc;
-    h += '<div class="stats">'
+    return h + '</div>';
+  }
+  function missingSub(x) { return '<span style="color:var(--neg)">' + esc(T('Sem preço: {nm}', { nm:nameOf(x.missing[0].api) }) + (x.missing.length > 1 ? ' +' + (x.missing.length - 1) : '')) + '</span>'; }
+  // Resumo: os números que decidem se vale a pena (custo, onde vender, lucro)
+  function summaryBox(x, c) {
+    const L = x.lot, SA = x.sales, where = (r, lbl) => !r ? ['—', esc(T('sem preço de venda'))] : [lbl + ' · ' + fmt(r.best.price), esc(T('líquido {n} · lucro por craft {p} · lote {l}', { n:fmt(r.best.net), p:sgn(r.best.profit), l:r.best.profit === null ? '—' : sgn(r.best.profit * L.qty) }))];
+    const bc = where(SA.bestCity, SA.bestCity ? cityLabel(SA.bestCity.city) : ''), bmv = where(SA.bm && SA.bm.best ? SA.bm : null, 'Black Market');
+    const T0 = x.topSale, withJ = c.usarDiarios && x.jecon && x.jecon.value;
+    return '<div class="box"><div class="sec">' + esc(T('Resumo do lote de {n} crafts', { n:L.qty })) + '</div><div class="stats hero">'
+      + st(T('Custo do lote'), money(L.cost), x.ok ? esc(T('média {v} por craft', { v:fmt(L.avgCost) })) : missingSub(x), 'k-acc')
+      + st(T('Melhor cidade para vender'), bc[0], bc[1])
+      + st('Black Market', bmv[0], bmv[1])
+      + st(T('Lucro estimado do lote'), sgn(x.lotProfit), T0 ? esc(T('{l} · por craft {p}', { l:T0.bm ? 'Black Market' : cityLabel(T0.city), p:sgn(T0.best.profit) })) + (withJ ? ' · ' + esc(T('inclui diários')) : '') : esc(T('sem preço de venda')), kc(x.lotProfit)) + '</div></div>';
+  }
+  function recipeBox(x, c) {
+    const fc = x.fc, L = x.lot;
+    return '<div class="box"><div class="sec">' + esc(T('Foco, retorno e custo por craft')) + '</div><div class="stats">'
       + st(T('Foco-base da receita'), fmt(fc.baseFocus), esc(T('sem especialização')))
       + st(T('Foco por craft'), fmt(fc.displayed), esc(T('exato: {v}', { v:fmt2(fc.exact) })) + ' · ' + esc(T('{p} pts de eficiência', { p:fc.efficiency.toLocaleString(I18N.locale(), { maximumFractionDigits:2 }) })))
       + st(T('Bônus de qualidade'), x.ql.total.toLocaleString(I18N.locale(), { maximumFractionDigits:2 }) + ' ' + T('pts'), esc(T('pontos, sem conversão em chance')))
       + st(T('Retorno de recursos'), pct(x.rrrN) + ' → ' + pct(x.rrrF), esc(T('sem foco → com foco · bônus {pb}', { pb:pct(x.pb) })))
-      + st(T('Custo por craft (sem foco)'), money(x.costN), x.ok ? '&nbsp;' : '<span style="color:var(--neg)">' + esc(T('Sem preço: {nm}', { nm:nameOf(x.missing[0].api) }) + (x.missing.length > 1 ? ' +' + (x.missing.length - 1) : '')) + '</span>')
-      + st(T('Custo por craft (com foco)'), money(x.costF), x.ok ? esc(T('economiza {v}', { v:fmt(x.costN - x.costF) })) : '&nbsp;') + '</div>';
-    // lote e venda
-    const L = x.lot, SA = x.sales, sg = v => v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + fmt(v);
-    const where = (r, lbl) => !r ? ['—', esc(T('sem preço de venda'))] : [lbl + ' · ' + fmt(r.best.price), esc(T('líquido {n} · lucro por craft {p} · lote {l}', { n:fmt(r.best.net), p:sg(r.best.profit), l:r.best.profit === null ? '—' : sg(r.best.profit * L.qty) }))];
-    const bc = where(SA.bestCity, SA.bestCity ? cityLabel(SA.bestCity.city) : ''), bmv = where(SA.bm && SA.bm.best ? SA.bm : null, 'Black Market');
-    h += '<div class="box"><div class="sec">' + esc(T('Lote de {n} crafts', { n:L.qty })) + '</div><div class="stats">'
+      + st(T('Custo por craft (sem foco)'), money(x.costN), x.ok ? '&nbsp;' : missingSub(x))
+      + st(T('Custo por craft (com foco)'), money(x.costF), x.ok ? esc(T('economiza {v}', { v:fmt(x.costN - x.costF) })) : '&nbsp;')
       + st(T('Crafts com foco'), L.withFocus + ' / ' + L.qty, esc(c.usarFoco ? T('o resto sai sem foco') : T('foco desligado')))
-      + st(T('Foco usado'), fmt(L.focusUsed), L.focusMissing > 0 ? '<span style="color:var(--neg)">' + esc(T('faltam {v} de foco para todos os crafts', { v:fmt(L.focusMissing) })) + '</span>' : esc(c.focoDisp === null ? T('sem limite de foco') : T('disponível: {v}', { v:fmt(c.focoDisp) })))
-      + st(T('Custo do lote'), money(L.cost), x.ok ? esc(T('média {v} por craft', { v:fmt(L.avgCost) })) : '&nbsp;')
-      + st(T('Melhor cidade para vender'), bc[0], bc[1])
-      + st('Black Market', bmv[0], bmv[1]) + '</div>';
-    const tdP = (o, bold) => o ? '<td' + (o.age !== null && o.age > c.stale ? ' class="old"' : '') + '>' + fmt(o.price) + ' <span class="muted">' + esc(fmtAge(o.age)) + '</span></td><td class="' + (o.profit === null ? '' : o.profit >= 0 ? 'pos' : 'neg') + '">' + sg(o.profit) + '</td>' : '<td>—</td><td>—</td>';
-    const th0 = t => '<th>' + esc(t) + '</th>';
-    h += '<div class="sec">' + esc(T('Venda do item produzido · qualidade {q}', { q:'Q' + c.qual })) + '</div><div class="wrap"><table><thead><tr>' + th0(T('Local')) + th0(T('Venda imediata')) + th0(T('Lucro por craft')) + th0(T('Pedido de venda')) + th0(T('Lucro por craft')) + '</tr></thead><tbody>';
-    SA.rows.forEach(r => { h += '<tr class="' + (SA.bestCity && r.city === SA.bestCity.city ? 'best' : '') + '"><td>' + esc(r.bm ? 'Black Market' : cityLabel(r.city)) + (SA.bestCity && r.city === SA.bestCity.city ? ' <span class="badge">' + esc(T('melhor cidade')) + '</span>' : '') + '</td>' + (r.best || !r.bm ? tdP(r.inst) + tdP(r.ord) : '<td colspan="4" class="muted" style="text-align:left">' + esc(T('sem preço de venda')) + '</td>') + '</tr>'; });
-    h += '</tbody></table></div><div class="hint">' + esc(T('Líquido: imediata paga {t}; pedido de venda paga {t} + {o} de taxa de ordem. O lucro usa o custo médio por craft do lote.', { t:pct(SA.fees.salesTax), o:pct(SA.fees.orderFee) })) + '</div>'
-      + '<div class="alert">' + esc(T('Os dados de preço não informam quantos itens cada local ainda compra: o lote inteiro pode não ser absorvido, principalmente no Black Market.')) + '</div></div>';
-    if (x.journal) h += journalBox(x);
-    // local
+      + st(T('Foco usado'), fmt(L.focusUsed), L.focusMissing > 0 ? '<span style="color:var(--neg)">' + esc(T('faltam {v} de foco para todos os crafts', { v:fmt(L.focusMissing) })) + '</span>' : esc(c.focoDisp === null ? T('sem limite de foco') : T('disponível: {v}', { v:fmt(c.focoDisp) }))) + '</div></div>';
+  }
+  // controles de preço por linha (cidade, modo e preço manual) — iguais para materiais e diário vazio
+  function ctlCells(api, ov) {
+    return '<td><select data-o="' + esc(api) + '" data-f="city">' + opt('auto', T('automático'), ov.city || 'auto') + CITIES.map(ct => opt(ct, ct, ov.city || 'auto')).join('') + '</select></td>'
+      + '<td><select data-o="' + esc(api) + '" data-f="mode">' + opt('auto', T('automático'), ov.mode || 'auto') + opt('instant', T('na hora'), ov.mode) + opt('order', T('pedido'), ov.mode) + '</select></td>'
+      + '<td><input type="number" min="0" step="1" data-o="' + esc(api) + '" data-f="manual" value="' + (ov.manual || '') + '"></td>';
+  }
+  const priceCells = (u, qty, stale) => '<td>' + (u ? fmt(u.unit) + ' <span class="muted">' + esc(u.city === 'manual' ? T('manual') : u.city) + '</span>' : '—') + '</td>'
+    + '<td class="' + (u && u.age !== null && u.age > stale ? 'old' : '') + '">' + (u && u.age !== null ? esc(fmtAge(u.age)) : '') + '</td><td>' + (u ? fmt(u.unit * qty) : '—') + '</td>';
+  function materialsBox(x, c) {
+    const th = t => '<th>' + esc(t) + '</th>';
+    let m = '<div class="wrap"><table><thead><tr>' + th(T('Material')) + th(T('Qtd.')) + th(T('Comprar para o lote')) + th(T('Retorna')) + th(T('Cidade')) + th(T('Modo')) + th(T('Preço manual')) + th(T('Preço unit.')) + th(T('Idade')) + th(T('Total')) + '</tr></thead><tbody>';
+    x.ings.forEach(i => {
+      const ov = S.over[i.api] || {};
+      m += '<tr><td>' + icoH(i.api) + esc(nameOf(i.api)) + '</td><td>' + i.qty + '</td><td>' + fmt(Math.ceil(i.stock.rec)) + ' <span class="muted">' + esc(i.stock.rec === i.stock.max ? T('estoque inteiro') : T('mín. {a} · sem retorno {b}', { a:fmt(Math.ceil(i.stock.min)), b:fmt(Math.ceil(i.stock.max)) })) + '</span></td><td>' + (i.ret ? '✓' : '✗') + '</td>'
+        + ctlCells(i.api, ov) + priceCells(i.ev.use, i.qty, c.stale) + '</tr>';
+    });
+    const J = x.jecon;
+    if (J) {         // diário vazio: custo proporcional ao preenchimento (não entra no custo da receita; entra no lucro dos diários)
+      const q = x.jprog.famePerUnit / x.journal.capacity;
+      m += '<tr class="jrow"><td>' + icoH(J.emptyId) + esc(nameOf(J.emptyId)) + ' <span class="badge">' + esc(T('diário')) + '</span></td><td>' + fmtN(q) + '</td><td>' + J.needed + ' <span class="muted">' + esc(T('proporcional ao preenchimento')) + '</span></td><td>—</td>'
+        + ctlCells(J.emptyId, S.over[J.emptyId] || {}) + priceCells(J.empty, q, c.stale) + '</tr>';
+    }
+    m += '</tbody></table></div>';
+    let h = '<div class="box"><div class="sec">' + esc(T('Materiais da receita selecionada')) + '</div>' + m
+      + '<div class="hint">' + esc(T('A quantidade a comprar considera o retorno: o jogo só deixa craftar com os recursos completos e o retorno chega depois de cada craft.')) + '</div>';
+    if (J) h += '<div class="hint">' + esc(T('O diário vazio não entra no custo da receita; o valor dele aparece no lucro dos diários.')) + '</div>';
+    if (c.taxaEstacao > 0) h += '<div class="hint">' + esc(T('Taxa da estação incluída no custo: {v}', { v:fmt(c.taxaEstacao) })) + '</div>';
+    return h + '</div>';
+  }
+  function salesBox(x, c) {
+    const SA = x.sales, th0 = t => '<th>' + esc(t) + '</th>';
+    const tdP = o => o ? '<td' + (o.age !== null && o.age > c.stale ? ' class="old"' : '') + '>' + fmt(o.price) + ' <span class="muted">' + esc(fmtAge(o.age)) + '</span></td><td class="' + (o.profit === null ? '' : o.profit >= 0 ? 'pos' : 'neg') + '">' + sgn(o.profit) + '</td>' : '<td>—</td><td>—</td>';
+    let h = '<div class="box"><div class="sec">' + esc(T('Venda do item produzido · qualidade {q}', { q:'Q' + c.qual })) + '</div><div class="wrap"><table><thead><tr>' + th0(T('Local')) + th0(T('Venda imediata')) + th0(T('Lucro por craft')) + th0(T('Pedido de venda')) + th0(T('Lucro por craft')) + '</tr></thead><tbody>';
+    SA.rows.forEach(r => { const best = SA.bestCity && r.city === SA.bestCity.city; h += '<tr class="' + (best ? 'best' : '') + '"><td>' + esc(r.bm ? 'Black Market' : cityLabel(r.city)) + (best ? ' <span class="badge">' + esc(T('melhor cidade')) + '</span>' : '') + '</td>' + (r.best || !r.bm ? tdP(r.inst) + tdP(r.ord) : '<td colspan="4" class="muted" style="text-align:left">' + esc(T('sem preço de venda')) + '</td>') + '</tr>'; });
+    h += '</tbody></table></div><div class="hint">' + esc(T('Líquido: imediata paga {t}; pedido de venda paga {t} + {o} de taxa de ordem. O lucro usa o custo médio por craft do lote.', { t:pct(SA.fees.salesTax), o:pct(SA.fees.orderFee) })) + '</div>';
+    if (c.usarDiarios && x.journal && x.journal.code && x.jprog) h += '<div class="hint">' + esc(x.jecon && x.jecon.value ? T('O lucro inclui o valor proporcional dos diários ({v} por craft).', { v:sgn(x.jadj) }) : T('Sem preço dos diários: o lucro não os inclui.')) + '</div>';
+    return h + '<div class="alert">' + esc(T('Os dados de preço não informam quantos itens cada local ainda compra: o lote inteiro pode não ser absorvido, principalmente no Black Market.')) + '</div></div>';
+  }
+  function specBox(x) {
+    const th = t => '<th>' + esc(t) + '</th>', rows = nodeRows(x.fc), used = rows.filter(r => r.level > 0).length;
+    let n = '<details><summary>' + esc(T('Especializações que se aplicam a este item')) + ' <span class="cnt">' + esc(T('{n} nós · {u} com nível', { n:rows.length, u:used })) + '</span></summary><div class="wrap"><table><thead><tr>'
+      + th(T('Nó')) + th(T('Nível')) + th(T('Pontos por nível')) + th(T('Pontos')) + '</tr></thead><tbody>';
+    rows.forEach(r => { n += '<tr class="' + (r.level > 0 ? '' : 'zero') + '"><td title="' + esc(r.id) + '">' + esc(S.nodeById[r.id] ? nodeTitle(S.nodeById[r.id]) : r.id) + '</td><td>' + r.level + '</td><td>' + r.per.toLocaleString(I18N.locale(), { maximumFractionDigits:2 }) + '</td><td>' + r.pts.toLocaleString(I18N.locale(), { maximumFractionDigits:2 }) + '</td></tr>'; });
+    return '<div class="box">' + n + '</tbody></table></div></details><div class="hint">' + esc(T('Edite os níveis na aba “Perfil de especializações”.')) + '</div></div>';
+  }
+  function renderCalc() {
+    const c = readC(), x = evalSel(c), el = $('detail');
+    if (!x) { el.innerHTML = ''; $('localInfo').textContent = ''; $('refresh').disabled = true; return; }
+    if (x.none) { el.innerHTML = '<div class="box"><b>' + esc(nameOf(x.item.id)) + '</b><div class="alert">' + esc(T('Este encantamento não tem receita nos dados.')) + '</div></div>'; return; }
+    const it = x.item;
     let li = '';
     if (!it.craftingCategory) li = T('Este item não tem categoria de fabricação nos dados: nenhuma cidade dá bônus de categoria.');
     else if (x.loc && x.catB > 0) li = T('{c} dá +{p} de bônus de categoria para este item.', { c:cityLabel(x.loc.comment), p:pct(x.catB) });
     else { const good = S.cities.filter(l => EC.cityCategoryBonus(l, it.craftingCategory) > 0).map(l => cityLabel(l.comment)); li = good.length ? T('Cidades com bônus de categoria para este item: {l}.', { l:good.join(', ') }) : ''; }
     $('localInfo').textContent = li;
-    // materiais
-    const th = t => '<th>' + esc(t) + '</th>';
-    let m = '<div class="wrap"><table><thead><tr>' + th(T('Material')) + th(T('Qtd.')) + th(T('Comprar para o lote')) + th(T('Retorna')) + th(T('Cidade')) + th(T('Modo')) + th(T('Preço manual')) + th(T('Preço unit.')) + th(T('Idade')) + th(T('Total')) + '</tr></thead><tbody>';
-    x.ings.forEach(i => {
-      const ov = S.over[i.api] || {}, u = i.ev.use, old = u && u.age !== null && u.age > c.stale;
-      m += '<tr><td>' + icoH(i.api) + esc(nameOf(i.api)) + '</td><td>' + i.qty + '</td><td>' + fmt(Math.ceil(i.stock.rec)) + ' <span class="muted">' + esc(i.stock.rec === i.stock.max ? T('estoque inteiro') : T('mín. {a} · sem retorno {b}', { a:fmt(Math.ceil(i.stock.min)), b:fmt(Math.ceil(i.stock.max)) })) + '</span></td><td>' + (i.ret ? '✓' : '✗') + '</td>'
-        + '<td><select data-o="' + esc(i.api) + '" data-f="city">' + opt('auto', T('automático'), ov.city || 'auto') + CITIES.map(ct => opt(ct, ct, ov.city || 'auto')).join('') + '</select></td>'
-        + '<td><select data-o="' + esc(i.api) + '" data-f="mode">' + opt('auto', T('automático'), ov.mode || 'auto') + opt('instant', T('na hora'), ov.mode) + opt('order', T('pedido'), ov.mode) + '</select></td>'
-        + '<td><input type="number" min="0" step="1" data-o="' + esc(i.api) + '" data-f="manual" value="' + (ov.manual || '') + '"></td>'
-        + '<td>' + (u ? fmt(u.unit) + ' <span class="muted">' + esc(u.city === 'manual' ? T('manual') : u.city) + '</span>' : '—') + '</td>'
-        + '<td class="' + (old ? 'old' : '') + '">' + (u && u.age !== null ? esc(fmtAge(u.age)) : '') + '</td>'
-        + '<td>' + (u ? fmt(u.unit * i.qty) : '—') + '</td></tr>';
-    });
-    m += '</tbody></table></div>';
-    h += '<div class="box"><div class="sec">' + esc(T('Materiais da receita selecionada')) + '</div>' + m;
-    h += '<div class="hint">' + esc(T('A quantidade a comprar considera o retorno: o jogo só deixa craftar com os recursos completos e o retorno chega depois de cada craft.')) + '</div>';
-    if (c.taxaEstacao > 0) h += '<div class="hint">' + esc(T('Taxa da estação incluída no custo: {v}', { v:fmt(c.taxaEstacao) })) + '</div>';
-    h += '</div>';
-    // nós relevantes
-    const rows = nodeRows(fc), used = rows.filter(r => r.level > 0).length;
-    let n = '<details><summary>' + esc(T('Especializações que se aplicam a este item')) + ' <span class="cnt">' + esc(T('{n} nós · {u} com nível', { n:rows.length, u:used })) + '</span></summary><div class="wrap"><table><thead><tr>'
-      + th(T('Nó')) + th(T('Nível')) + th(T('Pontos por nível')) + th(T('Pontos')) + '</tr></thead><tbody>';
-    rows.forEach(r => { n += '<tr class="' + (r.level > 0 ? '' : 'zero') + '"><td title="' + esc(r.id) + '">' + esc(S.nodeById[r.id] ? nodeTitle(S.nodeById[r.id]) : r.id) + '</td><td>' + r.level + '</td><td>' + r.per.toLocaleString(I18N.locale(), { maximumFractionDigits:2 }) + '</td><td>' + r.pts.toLocaleString(I18N.locale(), { maximumFractionDigits:2 }) + '</td></tr>'; });
-    h += '<div class="box">' + n + '</tbody></table></div></details><div class="hint">' + esc(T('Edite os níveis na aba “Perfil de especializações”.')) + '</div></div>';
-    el.innerHTML = h;
+    el.innerHTML = headerBox(x) + summaryBox(x, c) + recipeBox(x, c) + materialsBox(x, c) + salesBox(x, c) + (x.journal ? journalBox(x, c) : '') + specBox(x);
   }
 
   // ---------- tela: perfil de especializações ----------
@@ -668,8 +777,8 @@
   async function init() {
     initUI(); setStatus(T('Carregando dados…'));
     try {
-      const [items, index, spec, mods, journals] = await Promise.all([getData('data/items.json'), getData('data/equipment-recipes/index.json'), getData('data/crafting-specializations.json'), getData('data/crafting-modifiers.json'), getData('data/crafting-journals.json').catch(() => null)]);
-      items.forEach(([id, pt, en]) => { S.names[id] = pt; S.namesEn[id] = en || pt; });
+      const [items, index, spec, mods, journals, extraNames] = await Promise.all([getData('data/items.json'), getData('data/equipment-recipes/index.json'), getData('data/crafting-specializations.json'), getData('data/crafting-modifiers.json'), getData('data/crafting-journals.json').catch(() => null), getData('data/equipment-item-names.json').catch(() => null)]);
+      items.concat(extraNames ? extraNames.items : []).forEach(([id, pt, en]) => { S.names[id] = pt; S.namesEn[id] = en || pt; });   // o arquivo complementar só preenche o que items.json não tem
       S.index = index; S.journals = journals; S.nodes = spec.nodes; S.nodes.forEach(n => { S.nodeById[n.id] = n; });
       S.cities = mods.locations.filter(l => l.type === 'city');
       buildTree(); loadProfile(); buildLocalSelect(S.localPref);

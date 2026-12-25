@@ -56,3 +56,6 @@ Pendências (não confirmadas; o sistema sinaliza ou devolve "sem valor" em vez 
 - Se itens de tier maior preenchem diários de tier menor (o dump tem `mintier`): não modelado. O diário usado é sempre o do tier do item.
 - O atributo `value` de `craftitemfame` (ex.: 1200 no T4) não é usado; o significado não foi confirmado.
 - Hoje nenhum item com diário tem receita-base sem material refinado; se surgir, o motor devolve "sem valor" (`no-refined`) em vez de 0. Receitas com outros insumos além de refinados e artefatos (71 itens: `2H_SHAPESHIFTER*`, `BAG_INSIGHT`, `2H_TOOL*`) mostram aviso de que a fórmula pode divergir da fama real.
+
+## Nomes complementares (`data/equipment-item-names.json`)
+`data/items.json` não traz o nome de 10 materiais usados em receitas (fichas reais `QUESTITEM_TOKEN_ROYAL_T4..T8`, `QUESTITEM_TOKEN_AVALON` = Energia Avaloniana, `QUESTITEM_TOKEN_MISTS` = Fogo de Fada e três itens de evento). Os nomes (PT-BR e EN-US) vêm do `formatted/items.json` do ao-bin-dumps. O arquivo é separado de propósito para não acrescentar itens ao catálogo do Mercado, que usa `items.json`. Um teste garante que todo material de receita tem nome.

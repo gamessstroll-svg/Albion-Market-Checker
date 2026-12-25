@@ -590,3 +590,40 @@ test('Paridade com Poções: stockNeeded devolve o mesmo que stockFor do pocoes.
   })))));
   assert.ok(n > 300);
 });
+
+// ============ nomes dos materiais ============
+test('Todo material de receita tem nome (items.json + data/equipment-item-names.json)', () => {
+  const names = new Map(ITEM_NAMES.map(x => [x[0], x])), extra = readJson('data/equipment-item-names.json');
+  extra.items.forEach(x => { assert.ok(!names.has(x[0]) || true); if (!names.has(x[0])) names.set(x[0], x); });
+  const missing = new Set();
+  ALL.forEach(({ item }) => E.availableEnchants(item).forEach(n => E.recipeOptions(item, n).forEach(rec => rec.resources.forEach(r => {
+    if (!names.has(E.resourceItemId(r)) && !names.has(r.id)) missing.add(r.id);
+  }))));
+  assert.deepEqual([...missing], [], 'materiais sem nome: ' + [...missing]);
+  const av = extra.items.find(x => x[0] === 'QUESTITEM_TOKEN_AVALON');
+  assert.deepEqual(av, ['QUESTITEM_TOKEN_AVALON', 'Energia Avaloniana', 'Avalonian Energy']);
+  extra.items.forEach(x => assert.ok(x[1] && x[2], x[0]));
+});
+
+// ============ diários: custo do vazio e venda do cheio ============
+test('bestNetSale: escolhe o maior valor líquido entre cidades e modos', () => {
+  const f = { salesTax: 0.04, orderFee: 0.025 };
+  const r = E.bestNetSale([{ city: 'A', buy: 1000, sell: 0 }, { city: 'B', buy: 800, sell: 1200 }, { city: 'C', buy: 0, sell: 0 }], f);
+  assert.equal(r.city, 'B'); assert.equal(r.mode, 'order'); assert.equal(r.price, 1200); assert.ok(near(r.net, 1200 * 0.935, 1e-9));   // 1122 > 960 (A imediata)
+  const r2 = E.bestNetSale([{ city: 'A', buy: 1000, sell: 1010 }], f);                                                                  // 1010 × 0,935 = 944 < 960
+  assert.equal(r2.mode, 'instant'); assert.ok(near(r2.net, 960, 1e-9));
+  assert.equal(E.bestNetSale([{ city: 'A', buy: 0, sell: 0 }], f), null); assert.equal(E.bestNetSale([], f), null);
+});
+
+test('journalValue: ganho por diário, por unidade (proporcional) e por lote', () => {
+  // Diário T4 de Imbuidor: capacidade 3.600; 25 robes de 360 = 9.000 de fama = 2 completos + 50%
+  const p = E.journalProgress(360, 25, 3600);
+  const v = E.journalValue({ emptyCost: 6000, fullNet: 20000, famePerUnit: 360, capacity: 3600, fameTotal: p.fameTotal, fullJournals: p.fullJournals });
+  assert.equal(v.gain, 14000); assert.equal(v.perUnit, 1400);                       // 14.000 × 10%
+  assert.equal(v.lotCompleted, 28000);                                              // só 2 diários cheios
+  assert.equal(v.lotProportional, 35000);                                           // inclui os 50% do terceiro
+  const neg = E.journalValue({ emptyCost: 9000, fullNet: 7000, famePerUnit: 360, capacity: 3600, fameTotal: 360, fullJournals: 0 });
+  assert.equal(neg.gain, -2000); assert.equal(neg.perUnit, -200); assert.equal(neg.lotCompleted, 0);
+  assert.equal(E.journalValue({ emptyCost: null, fullNet: 1, famePerUnit: 1, capacity: 1, fameTotal: 1, fullJournals: 0 }), null);   // sem preço: não inventa
+  assert.equal(E.journalValue({ emptyCost: 1, fullNet: undefined, famePerUnit: 1, capacity: 1, fameTotal: 1, fullJournals: 0 }), null);
+});

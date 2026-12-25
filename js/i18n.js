@@ -392,7 +392,30 @@
  "O multiplicador deste encantamento não foi confirmado.": "This enchantment's multiplier hasn't been confirmed.",
  "O multiplicador do .4 está confirmado pela tabela do jogo só no T8; neste tier é uma extrapolação.": "The .4 multiplier is confirmed by the game's table only at T8; at this tier it is an extrapolation.",
  "Comprar para o lote": "Buy for the batch",
- "A quantidade a comprar considera o retorno: o jogo só deixa craftar com os recursos completos e o retorno chega depois de cada craft.": "The quantity to buy accounts for the return: the game only lets you craft with the full resources, and the return arrives after each craft."
+ "A quantidade a comprar considera o retorno: o jogo só deixa craftar com os recursos completos e o retorno chega depois de cada craft.": "The quantity to buy accounts for the return: the game only lets you craft with the full resources, and the return arrives after each craft.",
+ "Custo e venda dos diários": "Journal cost and sale",
+ "Diário vazio (compra)": "Empty journal (buy)",
+ "sem preço": "no price",
+ "Diário cheio (venda)": "Full journal (sell)",
+ "líquido · {c} · {m}": "net · {c} · {m}",
+ "Lucro por diário": "Profit per journal",
+ "cheio líquido − vazio": "net full − empty",
+ "Lucro dos diários no lote": "Journal profit in the batch",
+ "{n} completos · proporcional {p}": "{n} complete · proportional {p}",
+ "Preço de venda manual do diário cheio": "Manual sale price of the full journal",
+ "O diário só vende cheio; o lucro por craft usa o valor proporcional ao preenchimento. O diário vazio aparece na tabela de materiais.": "A journal only sells when full; profit per craft uses the value proportional to the fill. The empty journal appears in the materials table.",
+ "Resumo do lote de {n} crafts": "Summary of the {n}-craft batch",
+ "Lucro estimado do lote": "Estimated batch profit",
+ "{l} · por craft {p}": "{l} · per craft {p}",
+ "inclui diários": "includes journals",
+ "Foco, retorno e custo por craft": "Focus, return and cost per craft",
+ "diário": "journal",
+ "proporcional ao preenchimento": "proportional to the fill",
+ "O diário vazio não entra no custo da receita; o valor dele aparece no lucro dos diários.": "The empty journal isn't part of the recipe cost; its value appears in the journal profit.",
+ "O lucro inclui o valor proporcional dos diários ({v} por craft).": "Profit includes the proportional value of the journals ({v} per craft).",
+ "Sem preço dos diários: o lucro não os inclui.": "No journal prices: profit doesn't include them.",
+ "Incluir diários no lucro": "Include journals in profit",
+ "Soma ao lucro o valor proporcional dos diários (diário cheio vendido menos diário vazio comprado)": "Adds the journals' proportional value to profit (full journal sold minus empty journal bought)"
 };
   var missing = [], listeners = { lang: [], server: [] };
 

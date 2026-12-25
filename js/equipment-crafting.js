@@ -271,8 +271,28 @@
       missingFame: rem > 0 ? (cap - rem) / 100 : 0, unitsToComplete: rem > 0 && unit > 0 ? Math.ceil((cap - rem) / unit) : 0 };
   }
 
+  // Melhor venda líquida entre os locais. cands: [{ city, buy, sell }] (0 = sem preço). Considera a venda imediata (maior pedido de
+  // compra, só imposto) e o pedido de venda (imposto + taxa de ordem). Devolve { city, mode, price, net } ou null.
+  function bestNetSale(cands, fees) {
+    var best = null, i, c, n;
+    for (i = 0; i < cands.length; i++) {
+      c = cands[i];
+      if (c.buy > 0) { n = netSale(c.buy, 'instant', fees); if (!best || n > best.net) best = { city: c.city, mode: 'instant', price: c.buy, net: n }; }
+      if (c.sell > 0) { n = netSale(c.sell, 'order', fees); if (!best || n > best.net) best = { city: c.city, mode: 'order', price: c.sell, net: n }; }
+    }
+    return best;
+  }
+  // Valor dos diários. gain = venda líquida do diário cheio - custo do diário vazio (por diário completo).
+  // perUnit é proporcional ao preenchimento (fama por unidade ÷ capacidade); lotCompleted conta só diários que ficaram cheios.
+  function journalValue(o) {
+    if (o.emptyCost === null || o.emptyCost === undefined || o.fullNet === null || o.fullNet === undefined) return null;
+    var gain = o.fullNet - o.emptyCost;
+    // '+ 0' troca -0 por 0 (ex.: ganho negativo x 0 diários cheios), para nunca aparecer "-0" na tela
+    return { gain: gain, perUnit: gain * o.famePerUnit / o.capacity + 0, lotCompleted: gain * o.fullJournals + 0, lotProportional: gain * o.fameTotal / o.capacity + 0 };
+  }
+
   return {
-    stockNeeded: stockNeeded, craftFame: craftFame, classifyResources: classifyResources, journalFor: journalFor, journalProgress: journalProgress,
+    bestNetSale: bestNetSale, journalValue: journalValue, stockNeeded: stockNeeded, craftFame: craftFame, classifyResources: classifyResources, journalFor: journalFor, journalProgress: journalProgress,
     FAME_BASE: FAME_BASE, ENCHANT_FAME_MULT: ENCHANT_FAME_MULT, tierVariantIds: tierVariantIds, planLot: planLot, netSale: netSale, deriveBaseName: deriveBaseName,
     BONUS_FOCUS: BONUS_FOCUS, BONUS_QUALITY: BONUS_QUALITY, POINTS_PER_BONUS: POINTS_PER_BONUS, HALVING_POINTS: HALVING_POINTS,
     parseItemId: parseItemId, patternToRegExp: patternToRegExp, matchesPattern: matchesPattern,

@@ -1,0 +1,15 @@
+{
+ "source": "ao-data/ao-bin-dumps formatted/items.json (LocalizedNames PT-BR e EN-US). Complementa data/items.json com materiais de receita que ele não traz.",
+ "items": [
+  ["QUESTITEM_TOKEN_ROYAL_T4", "Selo Real do Adepto", "Adept's Royal Sigil"],
+  ["QUESTITEM_TOKEN_ROYAL_T5", "Selo Real do Perito", "Expert's Royal Sigil"],
+  ["QUESTITEM_TOKEN_ROYAL_T6", "Selo Real do Mestre", "Master's Royal Sigil"],
+  ["QUESTITEM_TOKEN_ROYAL_T7", "Selo Real do Grão-mestre", "Grandmaster's Royal Sigil"],
+  ["QUESTITEM_TOKEN_ROYAL_T8", "Selo Real do Ancião", "Elder's Royal Sigil"],
+  ["QUESTITEM_TOKEN_AVALON", "Energia Avaloniana", "Avalonian Energy"],
+  ["QUESTITEM_TOKEN_MISTS", "Fogo de Fada", "Faerie Fire"],
+  ["UNIQUE_CONSUMABLE_EVENT_WINTER_2017", "Bola de Neve", "Snowball"],
+  ["QUESTITEM_TOKEN_EVENT_HALLOWEEN_2017", "Gema de Abóbora", "Pumpkin Pip"],
+  ["QUESTITEM_TOKEN_EVENT_EASTER_2018", "Ovo Dourado do Tolo", "Fool's Golden Egg"]
+ ]
+}
